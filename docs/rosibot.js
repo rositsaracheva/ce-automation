@@ -2,9 +2,9 @@
  * RosiBot — Interactive Multilingual Project Guide (EN / ES / DE / FR)
  * Built for Rositsa Racheva Kaloyanova's Nordic Nest Home Portfolio Showcase.
  *
- * Runs 100% client-side on GitHub Pages (zero backend or exposed API keys)
- * using a weighted, accent-insensitive keyword & phrase matcher grounded in
- * the live Databricks Gold metrics from `window.NORDIC_NEST_DATA`.
+ * Designed for recruiters, hiring managers, and non-technical visitors:
+ * explains every single concept, visual element, badge, chart, and code term
+ * on the page in plain, concise, symbol-free language across 4 languages.
  */
 (function () {
   "use strict";
@@ -26,7 +26,7 @@
     total_agent_hours_saved: 36.17,
   };
 
-  // Pre-formatted real metrics pulled directly from Databricks Gold
+  // Pre-formatted real metrics pulled directly from the completed Databricks Gold run
   const M = {
     total: K.total_emails_processed,
     autoPct: (K.automation_rate * 100).toFixed(1),
@@ -45,8 +45,8 @@
 
   /**
    * Custom Futurama-inspired retro-metallic robot SVG mascot ("RosiBot").
-   * Features a brushed-steel dome head, glowing antenna, dark oval visor with
-   * expressive blinking eyes, and a classic riveted grid mouth.
+   * Features a brushed-steel dome head, glowing teal antenna, dark oval visor
+   * with blinking yellow eyes, and a classic riveted grid mouth.
    */
   function getRosiBotSvg(size = 44) {
     return `
@@ -62,276 +62,458 @@
             <stop offset="100%" stop-color="#53636F"/>
           </linearGradient>
         </defs>
-        <!-- Antenna shaft + glowing Nordic-teal orb -->
         <line x1="40" y1="17" x2="40" y2="8" stroke="#53636F" stroke-width="3.2" stroke-linecap="round"/>
         <circle class="rb-antenna-orb" cx="40" cy="6" r="4.2" fill="#0D8A6A" stroke="#171D23" stroke-width="1.5"/>
-        <!-- Metallic dome head -->
         <path d="M18 36C18 22 27.5 15 40 15C52.5 15 62 22 62 36V61C62 65.5 58.5 69 54 69H26C21.5 69 18 65.5 18 61V36Z" fill="url(#rbMetal)" stroke="#171D23" stroke-width="2.4"/>
-        <!-- Subtle metallic highlight -->
         <path d="M24 26C27 21 33 18.5 39 18.5" stroke="#F4F8FA" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-        <!-- Side ear bolts -->
         <rect x="12" y="39" width="6" height="12" rx="2.5" fill="#7D8E9B" stroke="#171D23" stroke-width="2"/>
         <rect x="62" y="39" width="6" height="12" rx="2.5" fill="#7D8E9B" stroke="#171D23" stroke-width="2"/>
-        <!-- Recessed dark Futurama-style visor -->
         <rect x="21" y="31" width="38" height="16" rx="8" fill="#171D23" stroke="#334155" stroke-width="1.5"/>
-        <!-- Expressive retro square-pupil eyes -->
         <g class="rb-eyes">
           <circle cx="31.5" cy="39" r="5.6" fill="#FEF3C7"/>
           <circle cx="48.5" cy="39" r="5.6" fill="#FEF3C7"/>
           <rect x="30" y="37.2" width="3.4" height="3.4" rx="0.6" fill="#171D23"/>
           <rect x="47" y="37.2" width="3.4" height="3.4" rx="0.6" fill="#171D23"/>
         </g>
-        <!-- Classic retro metallic mouth grille -->
         <rect x="24" y="52.5" width="32" height="10.5" rx="3.5" fill="#F1F5F9" stroke="#171D23" stroke-width="2"/>
         <line x1="24" y1="57.8" x2="56" y2="57.8" stroke="#171D23" stroke-width="1.5"/>
         <line x1="32" y1="52.5" x2="32" y2="63" stroke="#171D23" stroke-width="1.5"/>
         <line x1="40" y1="52.5" x2="40" y2="63" stroke="#171D23" stroke-width="1.5"/>
         <line x1="48" y1="52.5" x2="48" y2="63" stroke="#171D23" stroke-width="1.5"/>
-        <!-- Shoulders / chest collar -->
         <path d="M23 69H57L62 83H18L23 69Z" fill="url(#rbMetalDark)" stroke="#171D23" stroke-width="2.2" stroke-linejoin="round"/>
         <circle cx="40" cy="76.5" r="2.8" fill="#0D8A6A"/>
       </svg>
     `;
   }
 
-  // Localized UI copy for English, Spanish, German, and French
+  // Localized interface strings for EN, ES, DE, FR
   const UI = {
     en: {
       fabLabel: "Ask RosiBot",
-      subtitle: "Interactive Pipeline Guide",
-      placeholder: "Ask me about Kafka, DeepSeek, dbt, GDPR, Databricks...",
+      subtitle: "Friendly Project Guide",
+      placeholder: "Ask about any word, box, or tool on this page...",
       send: "Send",
       resetTitle: "Reset conversation",
       welcome:
-        "Beep-boop! I'm **RosiBot**, Rositsa's shiny retro-metal guide to the *Nordic Nest Home* AI pipeline. Ask me anything about the architecture or tap a quick question below!",
+        "Hi! I am **RosiBot**, your friendly guide to Rositsa's **Nordic Nest Home** project. Ask me about any term, box, chart, or tool you see on this page in plain English, or click a question below.",
       fallback:
-        "My shiny metal circuits specialize in Rositsa's **Nordic Nest Home** data pipeline! Try asking me about **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **GDPR & confidence routing**, **dbt**, **Databricks**, **Docker**, or the **real 450-email results**.",
+        "I am not sure which part you mean yet, but I can explain any piece of this project in simple terms! Try asking about the Async AI Triage Worker, the red GDPR box, Calibrated Confidence Score, DeepSeek, Kafka, PostgreSQL, Databricks, dbt, Medallion layers, or Docker.",
       chips: [
         { q: "What is this project about?", label: "Project overview" },
-        { q: "What is DeepSeek & Inceptron?", label: "DeepSeek & Inceptron" },
-        { q: "How does Apache Kafka work here?", label: "Apache Kafka" },
-        { q: "How do confidence tiers and GDPR work?", label: "Confidence & GDPR" },
-        { q: "What does dbt do in Databricks?", label: "dbt & Medallion" },
-        { q: "What were the real 450-email results?", label: "Real 450 results" },
+        { q: "What is Async AI Triage Worker?", label: "AI Triage Worker" },
+        { q: "What does the red GDPR compliance box mean?", label: "Red GDPR box" },
+        { q: "What is Calibrated AI Confidence Score?", label: "Confidence score" },
+        { q: "What is DeepSeek V4 Flash?", label: "DeepSeek V4" },
+        { q: "What is Medallion and dbt?", label: "Medallion & dbt" },
       ],
     },
     es: {
       fabLabel: "Pregunta a RosiBot",
-      subtitle: "Guía interactiva del proyecto",
-      placeholder: "Pregúntame por Kafka, DeepSeek, dbt, GDPR, Databricks...",
+      subtitle: "Guía sencilla del proyecto",
+      placeholder: "Pregunta por cualquier término, caja o gráfico...",
       send: "Enviar",
       resetTitle: "Reiniciar conversación",
       welcome:
-        "¡Bip-bup! Soy **RosiBot**, el robot guía del proyecto *Nordic Nest Home* de Rositsa. Pregúntame cualquier duda sobre la arquitectura o pulsa una pregunta rápida abajo.",
+        "Hola, soy **RosiBot**, tu guía para entender el proyecto **Nordic Nest Home** de Rositsa de forma sencilla. Pregúntame qué significa cualquier palabra, recuadro o herramienta que veas en esta página.",
       fallback:
-        "¡Mis circuitos metálicos solo dominan el pipeline de **Nordic Nest Home** de Rositsa! Pregúntame por **DeepSeek e Inceptron**, **Kafka**, **PostgreSQL**, **reglas de confianza y GDPR**, **dbt**, **Databricks**, **Docker** o los **resultados reales de los 450 emails**.",
+        "No he identificado bien a qué parte te refieres, pero puedo explicarte cualquier concepto del proyecto de forma clara. Prueba preguntando por el Async AI Triage Worker, el recuadro rojo de GDPR, la puntuación de confianza, DeepSeek, Kafka, PostgreSQL, Databricks, dbt o Docker.",
       chips: [
-        { q: "¿De qué va este proyecto?", label: "Resumen del proyecto" },
-        { q: "¿Qué es DeepSeek e Inceptron?", label: "DeepSeek e Inceptron" },
-        { q: "¿Para qué sirve Apache Kafka?", label: "Apache Kafka" },
-        { q: "¿Cómo funcionan los umbrales y el GDPR?", label: "Confianza y GDPR" },
-        { q: "¿Qué hace dbt en Databricks?", label: "dbt y Medallion" },
-        { q: "¿Cuáles fueron los resultados reales?", label: "Resultados reales" },
+        { q: "¿De qué va este proyecto?", label: "Resumen" },
+        { q: "¿Qué es el Async AI Triage Worker?", label: "AI Triage Worker" },
+        { q: "¿Qué significa el recuadro rojo de GDPR?", label: "Recuadro rojo GDPR" },
+        { q: "¿Qué es Calibrated AI Confidence Score?", label: "Nivel de confianza" },
+        { q: "¿Qué es DeepSeek V4 Flash?", label: "DeepSeek V4" },
+        { q: "¿Qué son Medallion y dbt?", label: "Medallion y dbt" },
       ],
     },
     de: {
       fabLabel: "Frag RosiBot",
-      subtitle: "Interaktiver Pipeline-Guide",
-      placeholder: "Frag mich zu Kafka, DeepSeek, dbt, DSGVO, Databricks...",
+      subtitle: "Einfacher Projekt-Guide",
+      placeholder: "Frag nach jedem Begriff, Kasten oder Tool...",
       send: "Senden",
       resetTitle: "Chat zurücksetzen",
       welcome:
-        "Piep-piep! Ich bin **RosiBot**, Rositsas glänzender Retro-Roboter für die *Nordic Nest Home* KI-Pipeline. Stell mir jede Frage zur Architektur oder klicke unten auf ein Thema!",
+        "Hallo! Ich bin **RosiBot**, dein freundlicher Guide für Rositsas Projekt **Nordic Nest Home**. Frag mich einfach, was ein Begriff, ein Kasten, ein Diagramm oder ein Tool auf dieser Seite bedeutet.",
       fallback:
-        "Meine metallischen Schaltkreise sind auf Rositsas **Nordic Nest Home** Datenpipeline spezialisiert! Frag mich gern zu **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **Konfidenz & DSGVO**, **dbt**, **Databricks**, **Docker** oder den **echten 450-E-Mail-Ergebnissen**.",
+        "Ich bin mir nicht sicher, welchen Teil du meinst, aber ich erkläre dir jedes Element ganz einfach! Frag zum Beispiel nach dem Async AI Triage Worker, dem roten DSGVO-Kasten, dem Konfidenzwert, DeepSeek, Kafka, PostgreSQL, Databricks, dbt oder Docker.",
       chips: [
-        { q: "Worum geht es in diesem Projekt?", label: "Projektübersicht" },
-        { q: "Was ist DeepSeek & Inceptron?", label: "DeepSeek & Inceptron" },
-        { q: "Wie funktioniert Apache Kafka hier?", label: "Apache Kafka" },
-        { q: "Wie funktionieren Konfidenz & DSGVO?", label: "Konfidenz & DSGVO" },
-        { q: "Was macht dbt in Databricks?", label: "dbt & Medallion" },
-        { q: "Was waren die echten Ergebnisse?", label: "Echte 450 Ergebnisse" },
+        { q: "Worum geht es in diesem Projekt?", label: "Überblick" },
+        { q: "Was ist der Async AI Triage Worker?", label: "AI Triage Worker" },
+        { q: "Was bedeutet der rote DSGVO-Kasten?", label: "Roter DSGVO-Kasten" },
+        { q: "Was ist der Calibrated AI Confidence Score?", label: "Konfidenzwert" },
+        { q: "Was ist DeepSeek V4 Flash?", label: "DeepSeek V4" },
+        { q: "Was sind Medallion und dbt?", label: "Medallion & dbt" },
       ],
     },
     fr: {
       fabLabel: "Demander à RosiBot",
-      subtitle: "Guide interactif du projet",
-      placeholder: "Posez une question sur Kafka, DeepSeek, dbt, RGPD...",
+      subtitle: "Guide simple du projet",
+      placeholder: "Posez une question sur un mot, un encadré ou un outil...",
       send: "Envoyer",
-      resetTitle: "Réinitialiser la conversation",
+      resetTitle: "Réinitialiser le chat",
       welcome:
-        "Bip-boup ! Je suis **RosiBot**, le robot rétro-métallique qui présente le pipeline IA *Nordic Nest Home* de Rositsa. Posez-moi vos questions sur l'architecture ou cliquez sur un raccourci ci-dessous !",
+        "Bonjour ! Je suis **RosiBot**, votre guide pour comprendre simplement le projet **Nordic Nest Home** de Rositsa. Demandez-moi ce que signifie n'importe quel terme, encadré ou outil de cette page.",
       fallback:
-        "Mes circuits métalliques sont spécialisés dans le pipeline **Nordic Nest Home** de Rositsa ! Demandez-moi des détails sur **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **les seuils de confiance et le RGPD**, **dbt**, **Databricks**, **Docker** ou les **résultats réels sur 450 emails**.",
+        "Je ne vois pas encore à quelle partie vous pensez, mais je peux tout expliquer simplement ! Essayez de demander ce qu'est l'Async AI Triage Worker, l'encadré rouge RGPD, le score de confiance, DeepSeek, Kafka, PostgreSQL, Databricks, dbt ou Docker.",
       chips: [
-        { q: "Quel est l'objectif de ce projet ?", label: "Vue d'ensemble" },
-        { q: "Qu'est-ce que DeepSeek et Inceptron ?", label: "DeepSeek & Inceptron" },
-        { q: "Comment fonctionne Apache Kafka ici ?", label: "Apache Kafka" },
-        { q: "Comment marchent la confiance et le RGPD ?", label: "Confiance & RGPD" },
-        { q: "Que fait dbt dans Databricks ?", label: "dbt & Médaillon" },
-        { q: "Quels sont les résultats réels ?", label: "Résultats 450 emails" },
+        { q: "De quoi parle ce projet ?", label: "Vue d'ensemble" },
+        { q: "Qu'est-ce que l'Async AI Triage Worker ?", label: "AI Triage Worker" },
+        { q: "Que signifie l'encadré rouge RGPD ?", label: "Encadré rouge RGPD" },
+        { q: "Qu'est-ce que le Calibrated AI Confidence Score ?", label: "Score de confiance" },
+        { q: "Qu'est-ce que DeepSeek V4 Flash ?", label: "DeepSeek V4" },
+        { q: "Que sont Medallion et dbt ?", label: "Medallion & dbt" },
       ],
     },
   };
 
   /**
-   * Multilingual Knowledge Base — each entry has language-agnostic weighted keywords
-   * and tailored clear answers in EN, ES, DE, and FR referencing live Databricks metrics.
+   * Comprehensive 25-topic plain-language knowledge base in EN, ES, DE, FR.
+   * Each entry defines:
+   *  - `phrases`: high-priority multi-word expressions (score +8)
+   *  - `words`: exact whole-word matches (score +3, never matches inside unrelated words)
+   *  - `answers`: concise, plain-language explanations with zero raw symbols
    */
   const KB = [
     {
-      id: "greeting_easter_egg",
-      keywords: [
-        "hello", "hi", "hey", "hola", "buenas", "hallo", "bonjour", "salut",
-        "bender", "futurama", "rosibot", "who are you", "quien eres", "wer bist du", "qui es tu",
+      id: "triage_worker",
+      phrases: [
+        "async ai triage worker", "ai triage worker", "triage worker", "triage engine",
+        "what is triage", "que es triage", "worker de ia", "ki worker", "worker ia",
       ],
+      words: ["triage", "worker", "async", "asynchronous", "asincrono", "asynchron", "asynchrone", "concurrency"],
       answers: {
-        en: "Hey human! I'm **RosiBot** — 40% brushed steel, 60% event-driven Lakehouse enthusiasm (and 0% Futurama mischief, I promise!). I'm here to explain every component of **Rositsa Racheva Kaloyanova's** real-time AI support pipeline. Ask me about Kafka, DeepSeek, dbt, GDPR guardrails, or Databricks!",
-        es: "¡Hola humano! Soy **RosiBot** — 40% acero cepillado, 60% pasión por los Lakehouse en tiempo real (¡y 0% travesuras de Futurama, prometido!). Estoy aquí para explicarte cada pieza del proyecto de **Rositsa Racheva Kaloyanova**. Pregúntame por Kafka, DeepSeek, dbt, GDPR o Databricks.",
-        de: "Hallo Mensch! Ich bin **RosiBot** — 40 % gebürsteter Stahl, 60 % Begeisterung für Echtzeit-Lakehouses (und 0 % Futurama-Unfug, versprochen!). Ich erkläre dir gern jedes Bauteil von **Rositsa Racheva Kaloyanovas** KI-Pipeline: Kafka, DeepSeek, dbt, DSGVO oder Databricks!",
-        fr: "Salut humain ! Je suis **RosiBot** — 40 % acier brossé, 60 % passion pour le Lakehouse temps réel (et 0 % bêtises façon Futurama, promis !). Je suis là pour expliquer chaque brique du projet de **Rositsa Racheva Kaloyanova** : Kafka, DeepSeek, dbt, RGPD ou Databricks !",
+        en: "The **Async AI Triage Worker** is the smart Python program sitting at the center of this project. **Triage** means sorting incoming customer emails by topic and urgency, just like a hospital front desk. **Async** (asynchronous) means it processes up to 5 emails at the exact same time instead of waiting one by one, so busy bursts never slow it down. For each email, it checks the customer database, asks DeepSeek AI to classify and draft a reply, applies the safety rules, and saves the decision.",
+        es: "El **Async AI Triage Worker** es el programa central en Python que procesa los emails. **Triage** significa clasificar y priorizar cada caso según su tema y urgencia, como en la recepción de un hospital. **Async** (asíncrono) significa que atiende hasta 5 emails a la vez sin hacer cola uno por uno. Con cada email consulta el CRM en PostgreSQL, pide a la IA que lo analice y redacte una respuesta, aplica las reglas de seguridad y guarda el resultado.",
+        de: "Der **Async AI Triage Worker** ist das zentrale Python-Programm in diesem Projekt. **Triage** bedeutet, eingehende Kunden-E-Mails nach Thema und Dringlichkeit zu sortieren, wie bei einer Aufnahme. **Async** (asynchron) heißt, dass bis zu 5 E-Mails gleichzeitig bearbeitet werden, ohne aufeinander zu warten. Für jede E-Mail prüft er die Kundendatenbank, fragt die KI nach Kategorie und Antwortvorschlag, wendet die Sicherheitsregeln an und speichert das Ergebnis.",
+        fr: "L'**Async AI Triage Worker** est le programme Python central du projet. **Triage** signifie classer et prioriser chaque email selon son sujet et son urgence, comme à l'accueil d'un hôpital. **Async** (asynchrone) veut dire qu'il traite jusqu'à 5 emails en même temps au lieu d'attendre un par un. Pour chaque message, il vérifie la base clients, demande à l'IA d'analyser et rédiger une réponse, applique les règles de sécurité et enregistre la décision.",
       },
     },
     {
-      id: "author",
-      keywords: [
-        "rositsa", "author", "creator", "who built", "who made", "portfolio", "linkedin", "cv", "resume",
-        "quien hizo", "autora", "creadora", "wer hat", "qui a cree", "qui a fait",
+      id: "gdpr_red_box",
+      phrases: [
+        "compliance guardrail override", "guardrail override", "red box", "recuadro rojo", "caja roja",
+        "roter kasten", "rote box", "encadre rouge", "boite rouge", "gdpr request requires human dpo",
+        "human dpo verification", "what is dpo", "que es dpo", "what is gdpr", "que es gdpr", "que es rgpd",
+        "was ist dsgvo", "qu est ce que le rgpd", "compliance guardrail", "gdpr guardrail",
       ],
+      words: ["gdpr", "rgpd", "dsgvo", "dpo", "guardrail", "override", "compliance", "erasure", "privacy"],
       answers: {
-        en: "This project was designed and built by **Rositsa Racheva Kaloyanova** as a hands-on Data & AI Engineering portfolio project. It demonstrates end-to-end architecture across **Docker, PostgreSQL, Apache Kafka (KRaft), DeepSeek V4 Flash, dbt-databricks, Unity Catalog, and Databricks AI/BI Dashboards** — all reproducible with `make replay` and zero secrets committed to Git.",
-        es: "Este proyecto fue diseñado y construido por **Rositsa Racheva Kaloyanova** como proyecto práctico de portfolio de Data & AI Engineering. Demuestra una arquitectura completa con **Docker, PostgreSQL, Apache Kafka (KRaft), DeepSeek V4 Flash, dbt-databricks, Unity Catalog y Databricks AI/BI Dashboards**, reproducible con `make replay` y sin ningún secreto en Git.",
-        de: "Dieses Projekt wurde von **Rositsa Racheva Kaloyanova** als praxisnahes Data- & AI-Engineering-Portfolio entwickelt. Es zeigt eine End-to-End-Architektur mit **Docker, PostgreSQL, Apache Kafka (KRaft), DeepSeek V4 Flash, dbt-databricks, Unity Catalog und Databricks AI/BI Dashboards** — reproduzierbar per `make replay` und ohne Secrets in Git.",
-        fr: "Ce projet a été conçu et réalisé par **Rositsa Racheva Kaloyanova** comme projet de portfolio en Data & AI Engineering. Il démontre une architecture complète combinant **Docker, PostgreSQL, Apache Kafka (KRaft), DeepSeek V4 Flash, dbt-databricks, Unity Catalog et Databricks AI/BI Dashboards**, reproductible avec `make replay` et sans aucun secret dans Git.",
+        en: "That red warning box (**Compliance Guardrail Override**) is a built-in legal safety net. **GDPR** is the European data privacy law that gives customers the right to ask a company to delete or export all their personal data. Even if the AI is 98% sure an email is a GDPR request, our system blocks automatic replies and forces it to a human **DPO** (Data Protection Officer). All **${M.gdpr} out of ${M.gdpr}** GDPR emails were safely intercepted this way.",
+        es: "Ese recuadro rojo (**Compliance Guardrail Override**) es un freno de seguridad legal. El **GDPR** (o RGPD) es la ley europea de protección de datos que permite a un cliente pedir que borren o le envíen todos sus datos personales. Aunque la IA esté segura al 98%, el sistema bloquea cualquier respuesta automática y envía el caso obligatoriamente a un humano (**DPO**, Delegado de Protección de Datos). Así se protegieron los **${M.gdpr} de ${M.gdpr}** casos GDPR.",
+        de: "Dieser rote Warnkasten (**Compliance Guardrail Override**) ist eine gesetzliche Sicherheitsbremse. Die **DSGVO** (englisch GDPR) ist das europäische Datenschutzgesetz, das Kunden erlaubt, ihre Daten löschen oder anfordern zu lassen. Selbst wenn die KI zu 98 Prozent sicher ist, blockiert unsere Sicherheitsregel jede automatische Aktion und leitet den Fall zwingend an einen menschlichen Datenschutzbeauftragten (**DPO**) weiter. Alle **${M.gdpr} von ${M.gdpr}** Fälle wurden so sicher abgefangen.",
+        fr: "Cet encadré rouge (**Compliance Guardrail Override**) est un garde-fou légal. Le **RGPD** (GDPR en anglais) est la loi européenne qui permet aux clients de demander la suppression ou la copie de leurs données personnelles. Même si l'IA est sûre à 98 pour cent, le système bloque l'automatisation et transfère obligatoirement le dossier à un humain, le **DPO** (Délégué à la Protection des Données). Les **${M.gdpr} demandes RGPD sur ${M.gdpr}** ont été interceptées ainsi.",
       },
     },
     {
-      id: "overview",
-      keywords: [
-        "overview", "about", "what is this", "nordic nest", "purpose", "goal", "explain the project",
-        "de que va", "resumen", "explica", "objetivo", "proposito",
-        "worum geht", "ubersicht", "ziel", "erklare",
-        "objectif", "vue d ensemble", "resume", "explique", "a quoi sert",
+      id: "confidence_score",
+      phrases: [
+        "calibrated ai confidence score", "confidence score", "confidence meter", "confidence bar",
+        "nivel de confianza", "puntuacion de confianza", "barra de confianza", "konfidenzwert",
+        "konfidenz", "score de confiance", "85 and 95", "85 y 95", "threshold", "thresholds",
       ],
+      words: ["calibrated", "confidence", "confianza", "konfidenz", "confiance", "umbral", "umbrales", "seuil", "seuils", "schwelle"],
       answers: {
-        en: "**Nordic Nest Home** is a fictional Zara Home-style Scandinavian e-commerce brand. The project simulates an end-to-end **real-time AI customer support pipeline**:\n1. **DeepSeek V4 Flash** generates 50 products, 800 European customers, 1,500 orders, and 450 multilingual emails.\n2. A Python simulator streams 1–10 emails every 5 seconds into **Apache Kafka**.\n3. An async AI worker enriches each email via **PostgreSQL**, classifies it with DeepSeek V4 Flash, applies a **3-tier confidence + GDPR guardrail**, and streams micro-batches to **Databricks**.\n4. **dbt** builds live Silver/Gold views feeding a real-time **Databricks AI/BI Dashboard**.",
-        es: "**Nordic Nest Home** es una marca ficticia de decoración escandinava (estilo Zara Home). El proyecto simula un **sistema completo de automatización de atención al cliente con IA en tiempo real**:\n1. **DeepSeek V4 Flash** genera 50 productos, 800 clientes europeos, 1.500 pedidos y 450 emails multilingües.\n2. Un simulador en Python envía de 1 a 10 emails cada 5 segundos a **Apache Kafka**.\n3. Un worker asíncrono consulta **PostgreSQL**, analiza cada email con DeepSeek V4 Flash, aplica **3 niveles de confianza + guardrail GDPR** y envía micro-lotes a **Databricks**.\n4. **dbt** crea vistas en vivo Silver/Gold para un **Databricks AI/BI Dashboard**.",
-        de: "**Nordic Nest Home** ist eine fiktive skandinavische Wohnmarke (ähnlich wie Zara Home). Das Projekt simuliert eine **Echtzeit-KI-Pipeline für den Kundensupport**:\n1. **DeepSeek V4 Flash** erzeugt 50 Produkte, 800 europäische Kunden, 1.500 Bestellungen und 450 mehrsprachige E-Mails.\n2. Ein Python-Simulator sendet alle 5 Sekunden 1–10 E-Mails an **Apache Kafka**.\n3. Ein asynchroner KI-Worker prüft **PostgreSQL**, klassifiziert mit DeepSeek V4 Flash, wendet **3 Konfidenzstufen + DSGVO-Guardrail** an und streamt Mikro-Batches an **Databricks**.\n4. **dbt** erstellt Live-Silver/Gold-Views für ein **Databricks AI/BI Dashboard**.",
-        fr: "**Nordic Nest Home** est une marque scandinave fictive de décoration (style Zara Home). Le projet simule un **pipeline IA temps réel de support client** :\n1. **DeepSeek V4 Flash** génère 50 produits, 800 clients européens, 1 500 commandes et 450 emails multilingues.\n2. Un simulateur Python envoie 1 à 10 emails toutes les 5 secondes vers **Apache Kafka**.\n3. Un worker IA asynchrone interroge **PostgreSQL**, classe chaque email avec DeepSeek V4 Flash, applique **3 niveaux de confiance + garde-fou RGPD**, puis envoie des micro-lots vers **Databricks**.\n4. **dbt** crée des vues temps réel Silver/Gold pour un **Databricks AI/BI Dashboard**.",
+        en: "The **Calibrated AI Confidence Score** is a rating from 0 to 100 showing how certain the AI is about its decision. **Calibrated** means the score is honest: simple tracking questions get high scores (95 to 100), while vague or angry emails get lower scores (below 85). The little marks at **85%** and **95%** are the decision cutoffs: 95 or higher runs fully automatically, 85 to 94 runs automatically with a quality check afterward, and below 85 goes straight to a human agent.",
+        es: "El **Calibrated AI Confidence Score** es una nota de 0 a 100 que indica cuán segura está la IA de su decisión. Que esté **calibrada** significa que es honesta: un email claro sobre un envío saca entre 95 y 100, mientras que una queja confusa baja de 85. Las marcas de **85%** y **95%** son los cortes de decisión: con 95 o más se automatiza por completo, entre 85 y 94 se automatiza con revisión de calidad posterior, y por debajo de 85 pasa a un agente humano.",
+        de: "Der **Calibrated AI Confidence Score** ist ein Wert von 0 bis 100, der zeigt, wie sicher sich die KI bei ihrer Entscheidung ist. **Kalibriert** bedeutet ehrlich eingeschätzt: einfache Lieferfragen erhalten 95 bis 100, unklare oder verärgerte Nachrichten unter 85. Die Marken bei **85%** und **95%** sind die Grenzen: ab 95 vollautomatisch, zwischen 85 und 94 automatisch mit Qualitätskontrolle und unter 85 direkt an einen Menschen.",
+        fr: "Le **Calibrated AI Confidence Score** est une note de 0 à 100 indiquant à quel point l'IA est sûre de sa décision. **Calibré** veut dire honnête : une question simple de suivi obtient 95 à 100, tandis qu'un message confus descend sous 85. Les repères à **85%** et **95%** sont les seuils d'action : 95 ou plus s'exécute automatiquement, 85 à 94 s'exécute avec contrôle qualité ensuite, et sous 85 part vers un humain.",
+      },
+    },
+    {
+      id: "routing_badges",
+      phrases: [
+        "auto executed", "auto with audit", "manual review", "routing decision", "routing tier",
+        "three tier", "3 tier", "3 niveles", "tres niveles", "drei stufen", "trois niveaux",
+      ],
+      words: ["routing", "enrutamiento", "automated", "automation", "automatizacion", "automatisierung", "automatisation"],
+      answers: {
+        en: "Every email receives one of three routing decisions based on confidence and safety:\n**AUTO EXECUTED** (green, 95% or higher): the AI handles the email completely on its own.\n**AUTO WITH AUDIT** (amber, 85% to 94%): the AI sends the reply automatically, and a reviewer spot-checks it later for quality.\n**MANUAL REVIEW** (red, below 85% or any GDPR request): a human support agent reviews the AI draft before anything is sent.",
+        es: "Cada email recibe una de estas tres decisiones según su confianza y seguridad:\n**AUTO EXECUTED** (verde, 95% o más): la IA resuelve el caso sola al instante.\n**AUTO WITH AUDIT** (ámbar, de 85% a 94%): la IA responde automáticamente y un supervisor revisa una muestra después.\n**MANUAL REVIEW** (rojo, menos de 85% o cualquier caso GDPR): un agente humano revisa el borrador de la IA antes de responder.",
+        de: "Jede E-Mail erhält eine von drei Entscheidungen:\n**AUTO EXECUTED** (grün, ab 95%): Die KI erledigt die Anfrage komplett selbstständig.\n**AUTO WITH AUDIT** (gelb, 85% bis 94%): Die KI antwortet automatisch und das QA-Team prüft stichprobenartig nach.\n**MANUAL REVIEW** (rot, unter 85% oder DSGVO): Ein Mensch prüft den KI-Entwurf, bevor etwas gesendet wird.",
+        fr: "Chaque email reçoit l'une de ces trois décisions :\n**AUTO EXECUTED** (vert, 95% ou plus) : l'IA gère la demande toute seule.\n**AUTO WITH AUDIT** (ambre, 85% à 94%) : l'IA répond automatiquement et un contrôle qualité vérifie ensuite.\n**MANUAL REVIEW** (rouge, moins de 85% ou RGPD) : un agent humain relit le brouillon avant tout envoi.",
+      },
+    },
+    {
+      id: "assigned_teams",
+      phrases: [
+        "assigned team", "tier2 support", "tier 2", "vip escalations", "b2b sales", "ai autonomous", "ai qa audit",
+      ],
+      words: ["team", "teams", "equipo", "equipos", "equipe", "equipes", "escalation", "escalations", "priority", "prioridad"],
+      answers: {
+        en: "Depending on the routing decision and topic, each ticket is sent to a specific team queue: **AI Autonomous** for fully automated emails, **AI QA Audit** for spot-checked automated replies, **GDPR DPO** for privacy requests, **B2B Sales** for wholesale hotel or studio inquiries, **VIP Escalations** for top-tier loyalty customers, and **Tier 2 Support** for complex customer issues.",
+        es: "Según la decisión y el tema, cada ticket se asigna a una cola concreta: **AI Autonomous** para los resueltos solos por la IA, **AI QA Audit** para los revisados por calidad, **GDPR DPO** para privacidad, **B2B Sales** para hoteles o estudios mayoristas, **VIP Escalations** para clientes VIP y **Tier 2 Support** para incidencias complejas.",
+        de: "Je nach Entscheidung und Thema landet jedes Ticket im passenden Team: **AI Autonomous** für vollautomatische Fälle, **AI QA Audit** für Qualitätsprüfungen, **GDPR DPO** für Datenschutz, **B2B Sales** für Großkunden, **VIP Escalations** für VIP-Kunden und **Tier 2 Support** für komplexe Anliegen.",
+        fr: "Selon la décision et le sujet, chaque ticket est dirigé vers la bonne équipe : **AI Autonomous** pour l'automatisation totale, **AI QA Audit** pour le contrôle qualité, **GDPR DPO** pour la confidentialité, **B2B Sales** pour les demandes professionnelles, **VIP Escalations** pour les clients VIP et **Tier 2 Support** pour les cas complexes.",
       },
     },
     {
       id: "deepseek_inceptron",
-      keywords: [
-        "deepseek", "inceptron", "llm", "model", "modelo", "modell", "modele", "ai", "ia", "ki",
-        "flash", "openai", "prompt", "api", "token", "cost", "coste", "kosten", "cout",
+      phrases: [
+        "deepseek v4", "deepseek flash", "deepseek v4 flash", "what is deepseek", "what is inceptron",
+        "que es deepseek", "que es inceptron", "was ist deepseek", "qu est ce que deepseek",
       ],
+      words: ["deepseek", "inceptron", "llm", "model", "modelo", "modell", "modele", "openai"],
       answers: {
-        en: "**DeepSeek V4 Flash** (`deepseek-ai/DeepSeek-V4.1-Flash-1017`) is a fast, low-cost open-weight Large Language Model (similar to ChatGPT or Gemini, but optimized for speed and structured JSON). **Inceptron** is the European cloud API hosting it on EU servers with an OpenAI-compatible interface.\n\nWe use it in two places:\n• **Offline:** generating the realistic synthetic products, customers, orders, and 450 multilingual emails.\n• **Real-time:** triaging every incoming Kafka email with CRM context (`${M.catAcc}%` category accuracy across all ${M.total} emails for just **$${M.cost} total**!).",
-        es: "**DeepSeek V4 Flash** (`deepseek-ai/DeepSeek-V4.1-Flash-1017`) es un modelo de lenguaje (LLM) abierto, muy rápido y económico (del estilo de ChatGPT o Gemini, pero optimizado para velocidad y JSON estructurado). **Inceptron** es el proveedor europeo que lo aloja en servidores de la UE con una API compatible con OpenAI.\n\nLo usamos en dos fases:\n• **Offline:** para generar los 50 productos, 800 clientes, 1.500 pedidos y 450 emails multilingües.\n• **Tiempo real:** para analizar cada email que llega de Kafka junto al CRM (`${M.catAcc}%` de precisión en los ${M.total} emails por solo **$${M.cost} en total**).",
-        de: "**DeepSeek V4 Flash** (`deepseek-ai/DeepSeek-V4.1-Flash-1017`) ist ein schnelles, kostengünstiges Open-Weight-Sprachmodell (ähnlich wie ChatGPT oder Gemini, aber auf Geschwindigkeit und strukturiertes JSON optimiert). **Inceptron** ist der europäische Cloud-API-Anbieter, der es auf EU-Servern OpenAI-kompatibel hostet.\n\nWir nutzen es zweifach:\n• **Offline:** Generierung der 50 Produkte, 800 Kunden, 1.500 Bestellungen und 450 mehrsprachigen E-Mails.\n• **Echtzeit:** Triage jeder eingehenden Kafka-E-Mail mit CRM-Kontext (`${M.catAcc}%` Genauigkeit bei allen ${M.total} E-Mails für nur **$${M.cost} gesamt**!).",
-        fr: "**DeepSeek V4 Flash** (`deepseek-ai/DeepSeek-V4.1-Flash-1017`) est un grand modèle de langage (LLM) open-weight rapide et économique (comme ChatGPT ou Gemini, optimisé pour le JSON structuré). **Inceptron** est l'hébergeur européen qui le sert sur des serveurs UE via une API compatible OpenAI.\n\nNous l'utilisons à deux moments :\n• **Hors ligne :** génération des 50 produits, 800 clients, 1 500 commandes et 450 emails multilingues.\n• **Temps réel :** triage de chaque email Kafka enrichi par le CRM (`${M.catAcc}%` de précision sur les ${M.total} emails pour seulement **$${M.cost} au total** !).",
+        en: "**DeepSeek V4 Flash** is a fast, affordable AI language model — similar to ChatGPT or Gemini, but specially built to classify text and return clean structured data quickly. **Inceptron** is the European cloud platform that runs DeepSeek on servers inside the EU. We use it both to create realistic fake store data and to read and answer incoming customer emails in real time. Running all ${M.total} emails cost only **$${M.cost}** total.",
+        es: "**DeepSeek V4 Flash** es un modelo de inteligencia artificial similar a ChatGPT o Gemini, pero diseñado para ser muy rápido, barato y devolver datos estructurados. **Inceptron** es la plataforma europea que aloja este modelo en servidores dentro de la Unión Europea. Aquí lo usamos para inventar los datos realistas de la tienda y para leer y responder los emails de clientes en tiempo real. Procesar los ${M.total} emails costó solo **$${M.cost}** en total.",
+        de: "**DeepSeek V4 Flash** ist ein schnelles, günstiges KI-Sprachmodell — ähnlich wie ChatGPT oder Gemini, aber speziell auf Tempo und strukturierte Antworten optimiert. **Inceptron** ist der europäische Cloud-Anbieter, der das Modell auf EU-Servern betreibt. Wir nutzen es zur Erstellung realistischer Testdaten und zur Live-Analyse der Kunden-E-Mails. Alle ${M.total} E-Mails kosteten zusammen nur **$${M.cost}**.",
+        fr: "**DeepSeek V4 Flash** est un modèle d'IA rapide et économique — comme ChatGPT ou Gemini, mais conçu pour classer des textes et produire des données structurées très vite. **Inceptron** est l'hébergeur européen qui fait tourner ce modèle sur des serveurs dans l'UE. Il sert à générer les données fictives du magasin et à traiter les emails clients en temps réel. Les ${M.total} emails ont coûté seulement **$${M.cost}** au total.",
+      },
+    },
+    {
+      id: "overview",
+      phrases: [
+        "what is this project", "project about", "project overview", "how does it work", "how was it built",
+        "nordic nest home", "de que va", "como funciona", "como se ha hecho", "resumen del proyecto",
+        "worum geht es", "wie funktioniert", "de quoi parle", "comment ca marche", "vue d ensemble",
+      ],
+      words: ["overview", "purpose", "resumen", "objetivo", "uberblick", "objectif", "nordic"],
+      answers: {
+        en: "**Nordic Nest Home** is a fictional Scandinavian home decor store created by Rositsa to demonstrate a complete real-time AI customer support system. Imagine a busy online store receiving hundreds of emails in 5 languages: this pipeline reads every email as it arrives, checks who the customer is in a database, lets AI classify the problem and write a reply in the customer's language, blocks risky or GDPR emails for human review, and displays live charts in Databricks.",
+        es: "**Nordic Nest Home** es una tienda ficticia de decoración escandinava creada por Rositsa para demostrar un sistema real de atención al cliente con IA. Imagina una tienda online recibiendo cientos de emails en 5 idiomas: este proyecto lee cada email al instante, comprueba en la base de datos quién es el cliente, deja que la IA clasifique el problema y redacte una respuesta en su idioma, frena los casos dudosos o de GDPR para revisión humana y muestra métricas en vivo en Databricks.",
+        de: "**Nordic Nest Home** ist ein fiktiver skandinavischer Einrichtungsshop, den Rositsa entworfen hat, um ein komplettes Echtzeit-KI-Supportsystem zu zeigen. Eingehende E-Mails in 5 Sprachen werden live ausgelesen, mit Kundendaten abgeglichen, von einer KI kategorisiert und beantwortet, bei Risiko oder DSGVO für Menschen gestoppt und in einem Live-Dashboard in Databricks ausgewertet.",
+        fr: "**Nordic Nest Home** est une boutique scandinave fictive créée par Rositsa pour démontrer un système complet de support client par IA en temps réel. Chaque email reçu dans 5 langues est analysé en direct, croisé avec la base clients, classé avec une réponse rédigée par l'IA, bloqué pour un humain en cas de doute ou de RGPD, puis suivi sur un tableau de bord en direct dans Databricks.",
+      },
+    },
+    {
+      id: "email_simulator",
+      phrases: [
+        "email simulator", "chronological email simulator", "traffic simulator", "simulador de emails",
+        "1 to 10 emails", "every 5 seconds", "cada 5 segundos", "alle 5 sekunden", "toutes les 5 secondes",
+      ],
+      words: ["simulator", "simulador", "simulateur", "chronological", "cronologico", "producer", "burst", "bursts"],
+      answers: {
+        en: "The **Chronological Email Simulator** is a Python script that acts like real customers writing to the support inbox. It reads our 450 synthetic emails in calendar order from January to December 2026 and sends a random wave of 1 to 10 emails every 5 seconds into Kafka until all 450 are sent. It sends only the raw email text, never the hidden answer key.",
+        es: "El **Simulador Cronológico de Emails** es un script de Python que imita a clientes reales escribiendo al buzón de soporte. Lee los 450 emails por orden de fecha de enero a diciembre de 2026 y envía una oleada aleatoria de 1 a 10 emails cada 5 segundos hacia Kafka hasta completarlos todos. Solo envía el email tal como lo escribiría el cliente, sin pistas ni etiquetas.",
+        de: "Der **Chronologische E-Mail-Simulator** ist ein Python-Skript, das echte Kundenanfragen nachahmt. Es liest unsere 450 Test-E-Mails der Reihe nach von Januar bis Dezember 2026 und sendet alle 5 Sekunden zufällig 1 bis 10 E-Mails an Kafka, bis alle 450 verarbeitet sind — ganz ohne versteckte Lösungen.",
+        fr: "Le **Simulateur Chronologique d'Emails** est un script Python qui imite de vrais clients écrivant au support. Il lit nos 450 emails dans l'ordre des dates, de janvier à décembre 2026, et envoie une vague aléatoire de 1 à 10 emails toutes les 5 secondes dans Kafka jusqu'au bout, sans jamais inclure les réponses attendues.",
       },
     },
     {
       id: "kafka",
-      keywords: [
-        "kafka", "kraft", "topic", "stream", "streaming", "queue", "cola", "broker", "dlq", "dead letter",
-        "simulator", "simulador", "simulateur", "producer", "consumer", "partition",
+      phrases: [
+        "apache kafka", "kafka kraft", "what is kafka", "que es kafka", "was ist kafka", "qu est ce que kafka",
+        "streaming bus", "event streaming", "kafka ui",
       ],
+      words: ["kafka", "kraft", "zookeeper", "broker", "topic", "topics", "partition", "partitions", "streaming"],
       answers: {
-        en: "**Apache Kafka (KRaft mode — no Zookeeper)** acts as our real-time event streaming backbone inside Docker:\n• The **Email Simulator** publishes bursts of **1–10 emails every 5 seconds** to topic `nordic_nest.support.emails.raw` (3 partitions) — strictly excluding ground-truth labels.\n• The **AI Triage Worker** consumes messages concurrently (5 async workers) so bursts don't create lag.\n• Any unrecoverable error routes to the **Dead Letter Queue** (`nordic_nest.support.emails.dlq`) — our full 450-email run completed with **0 DLQ failures**!\n• **Kafka UI** runs locally on port `8085` for live topic/offset visibility.",
-        es: "**Apache Kafka (modo KRaft, sin Zookeeper)** actúa como el bus de eventos en tiempo real dentro de Docker:\n• El **Simulador de Emails** publica bloques de **1 a 10 emails cada 5 segundos** al topic `nordic_nest.support.emails.raw` (3 particiones), sin enviar nunca etiquetas de *ground truth*.\n• El **AI Triage Worker** los consume en paralelo (5 tareas asíncronas) para absorber picos sin acumular lag.\n• Si algún mensaje fallara, pasa a una **Dead Letter Queue** (`nordic_nest.support.emails.dlq`) — ¡en nuestra corrida de 450 emails hubo **0 fallos en DLQ**!\n• Además incluye **Kafka UI** en el puerto `8085`.",
-        de: "**Apache Kafka (KRaft-Modus — ohne Zookeeper)** ist das Echtzeit-Event-Backbone in Docker:\n• Der **E-Mail-Simulator** sendet alle 5 Sekunden **1–10 E-Mails** an das Topic `nordic_nest.support.emails.raw` (3 Partitionen) — ohne Ground-Truth-Labels.\n• Der **AI Triage Worker** verarbeitet Nachrichten parallel (5 asynchrone Worker), damit Lastspitzen keinen Rückstau erzeugen.\n• Fehlerhafte Nachrichten landen in der **Dead Letter Queue** (`nordic_nest.support.emails.dlq`) — bei allen 450 E-Mails gab es **0 DLQ-Fehler**!\n• **Kafka UI** läuft lokal auf Port `8085`.",
-        fr: "**Apache Kafka (mode KRaft, sans Zookeeper)** est la colonne vertébrale temps réel dans Docker :\n• Le **Simulateur d'Emails** publie des rafales de **1 à 10 emails toutes les 5 secondes** sur `nordic_nest.support.emails.raw` (3 partitions), sans jamais inclure les labels de vérité terrain.\n• Le **Worker IA** consomme en parallèle (5 tâches asynchrones) pour éviter tout retard.\n• Toute erreur irrécupérable part vers une **Dead Letter Queue** (`nordic_nest.support.emails.dlq`) — **0 erreur DLQ** sur nos 450 emails !\n• **Kafka UI** est accessible sur le port `8085`.",
+        en: "**Apache Kafka** is like a super-reliable digital conveyor belt for live messages. When 10 customer emails arrive at the exact same second, Kafka holds them safely in order so the AI worker can pick them up smoothly without ever dropping a single email. **KRaft** simply means we run the modern, simpler version of Kafka that does not need an extra coordination server called Zookeeper.",
+        es: "**Apache Kafka** funciona como una cinta transportadora digital ultra fiable para mensajes en tiempo real. Cuando llegan 10 emails en el mismo segundo, Kafka los guarda en orden para que el worker de IA los recoja sin saturarse ni perder ninguno. **KRaft** es simplemente el modo moderno y más ligero de Kafka que ya no necesita un servidor extra llamado Zookeeper.",
+        de: "**Apache Kafka** ist wie ein extrem zuverlässiges digitales Förderband für Live-Nachrichten. Kommen 10 E-Mails in derselben Sekunde an, puffert Kafka sie sicher in der richtigen Reihenfolge, damit der KI-Worker nichts verliert. **KRaft** bedeutet, dass wir die moderne, schlankere Kafka-Version ohne den alten Zusatzdienst Zookeeper nutzen.",
+        fr: "**Apache Kafka** fonctionne comme un tapis roulant numérique ultra fiable pour les messages en direct. Si 10 emails arrivent à la même seconde, Kafka les met en attente dans l'ordre pour que le worker IA les traite sans jamais en perdre un seul. **KRaft** est simplement la version moderne et plus légère de Kafka, sans serveur Zookeeper supplémentaire.",
       },
     },
     {
-      id: "gdpr_confidence",
-      keywords: [
-        "gdpr", "rgpd", "dsgvo", "guardrail", "confidence", "confianza", "konfidenz", "confiance",
-        "85", "95", "threshold", "umbral", "schwelle", "seuil", "routing", "manual", "audit", "dpo", "privacy", "compliance",
+      id: "dlq",
+      phrases: [
+        "dead letter queue", "what is dlq", "que es dlq", "was ist dlq", "file d attente de lettres mortes",
       ],
+      words: ["dlq"],
       answers: {
-        en: "Every AI decision passes through a **deterministic 3-tier routing & GDPR compliance engine** before any action runs:\n• **Tier 0 — GDPR Guardrail (Mandatory):** Any `GDPR_REQUEST` (Article 15 export / Article 17 erasure) is **ALWAYS** routed to `MANUAL_REVIEW` (`GDPR_DPO`), even if AI confidence is 98%! All **${M.gdpr}/${M.gdpr}** GDPR requests were safely intercepted.\n• **Tier 1 (`>= 95%`):** `AUTO_EXECUTED` autonomously (${M.fullAuto} emails).\n• **Tier 2 (`85% – 94%`):** `AUTO_WITH_AUDIT` — automated with QA spot-check flag (${M.audit} emails).\n• **Tier 3 (`< 85%`):** `MANUAL_REVIEW` — escalated to Tier 2, VIP, or B2B teams (${M.manual} total manual).\nPlus, a custom **dbt compliance test** (`assert_gdpr_never_auto_executed.sql`) verifies 0 violations!",
-        es: "Cada decisión de la IA pasa por una **política determinista de 3 niveles + guardrail GDPR** antes de ejecutar nada:\n• **Nivel 0 — Guardrail GDPR (obligatorio):** Cualquier `GDPR_REQUEST` (borrado Art. 17 o acceso Art. 15) va **SIEMPRE** a `MANUAL_REVIEW` (`GDPR_DPO`), ¡incluso con 98% de confianza! Se interceptaron **${M.gdpr}/${M.gdpr}**.\n• **Nivel 1 (`>= 95%`):** `AUTO_EXECUTED` automático total (${M.fullAuto} emails).\n• **Nivel 2 (`85% – 94%`):** `AUTO_WITH_AUDIT` — automático con revisión QA posterior (${M.audit} emails).\n• **Nivel 3 (`< 85%`):** `MANUAL_REVIEW` — escalado a equipos humanos (${M.manual} manuales en total).\nAdemás, un **test singular de dbt** (`assert_gdpr_never_auto_executed.sql`) verifica automáticamente 0 incumplimientos.",
-        de: "Jede KI-Entscheidung durchläuft eine **deterministische 3-Stufen-Routing- & DSGVO-Policy**:\n• **Stufe 0 — DSGVO-Guardrail (Pflicht):** Jede `GDPR_REQUEST` (Löschung Art. 17 / Auskunft Art. 15) geht **IMMER** an `MANUAL_REVIEW` (`GDPR_DPO`), selbst bei 98 % Konfidenz! Alle **${M.gdpr}/${M.gdpr}** Anfragen wurden sicher abgefangen.\n• **Stufe 1 (`>= 95 %`):** `AUTO_EXECUTED` vollautomatisch (${M.fullAuto} E-Mails).\n• **Stufe 2 (`85–94 %`):** `AUTO_WITH_AUDIT` — automatisch mit QA-Prüfung (${M.audit} E-Mails).\n• **Stufe 3 (`< 85 %`):** `MANUAL_REVIEW` — Eskalation an Spezialistenteams (${M.manual} manuell gesamt).\nEin eigener **dbt-Test** (`assert_gdpr_never_auto_executed.sql`) beweist 0 Verstöße!",
-        fr: "Chaque décision IA passe par un **moteur déterministe à 3 niveaux + garde-fou RGPD** :\n• **Niveau 0 — Garde-fou RGPD (obligatoire) :** Toute `GDPR_REQUEST` (effacement Art. 17 / accès Art. 15) part **TOUJOURS** en `MANUAL_REVIEW` (`GDPR_DPO`), même à 98 % de confiance ! **${M.gdpr}/${M.gdpr}** interceptées.\n• **Niveau 1 (`>= 95 %`) :** `AUTO_EXECUTED` en autonomie complète (${M.fullAuto} emails).\n• **Niveau 2 (`85–94 %`) :** `AUTO_WITH_AUDIT` — automatisé avec contrôle QA (${M.audit} emails).\n• **Niveau 3 (`< 85 %`) :** `MANUAL_REVIEW` — escaladé aux équipes humaines (${M.manual} au total).\nUn **test dbt dédié** (`assert_gdpr_never_auto_executed.sql`) vérifie 0 violation !",
+        en: "A **Dead Letter Queue (DLQ)** is a safety folder in Kafka. If a corrupted email or a temporary technical glitch ever prevents a message from being processed after automatic retries, the worker moves that message into the DLQ instead of crashing the whole pipeline. That way engineers can inspect it later. In our full 450-email run, **zero emails** failed into the DLQ.",
+        es: "Una **Dead Letter Queue (DLQ)** es una carpeta de seguridad en Kafka. Si algún email corrupto o fallo técnico impide procesar un mensaje tras varios reintentos, el worker lo aparta a la DLQ en lugar de tumbar todo el sistema, para poder revisarlo después. En nuestra simulación de 450 emails hubo **cero errores** en la DLQ.",
+        de: "Eine **Dead Letter Queue (DLQ)** ist ein Sicherheitsordner in Kafka. Falls eine fehlerhafte Nachricht trotz Wiederholungen nicht verarbeitet werden kann, landet sie dort, statt die gesamte Pipeline zum Absturz zu bringen. In unserem Lauf mit 450 E-Mails gab es **null Fehler** in der DLQ.",
+        fr: "Une **Dead Letter Queue (DLQ)** est un dossier de secours dans Kafka. Si un message corrompu échoue malgré les tentatives automatiques, le worker le place dans la DLQ au lieu de bloquer tout le pipeline. Lors de notre exécution complète de 450 emails, **zéro email** n'a fini dans la DLQ.",
       },
     },
     {
-      id: "dbt_databricks",
-      keywords: [
-        "dbt", "databricks", "medallion", "bronze", "silver", "gold", "delta", "unity catalog",
-        "dashboard", "lakeview", "lakehouse", "sql", "view", "vista", "views", "test", "quality", "warehouse",
+      id: "postgres_crm",
+      phrases: [
+        "crm lookup", "what is crm", "que es crm", "operational db", "operational database", "existing customer",
+        "unregistered prospect", "postgres vs databricks", "oltp vs olap",
       ],
+      words: ["postgres", "postgresql", "crm", "oltp", "olap", "prospect", "lookup", "database", "databases"],
       answers: {
-        en: "We bridge local Docker to **Databricks Unity Catalog** using a clean **Medallion Architecture**:\n• **Bronze (`nordic_nest_bronze`):** Raw Delta tables. The Kafka worker flushes micro-batches every ~3.5s via the Databricks SQL Statement Execution API (OAuth2), preventing small-file fragmentation.\n• **Silver (`nordic_nest_silver`):** **dbt** live SQL views deduplicate events (`ROW_NUMBER()`), join CRM & order data, calculate LLM token costs, and compare against held-out ground truth.\n• **Gold (`nordic_nest_gold`):** 6 live analytics views powering our 2-page **Databricks AI/BI Dashboard (Lakeview)** with **zero transformation lag**.\n• **Governance:** `dbt build` runs **13 models + 21 data tests = 34/34 PASS**!",
-        es: "Conectamos Docker local con **Databricks Unity Catalog** usando una **Arquitectura Medallion**:\n• **Bronze (`nordic_nest_bronze`):** Tablas Delta crudas. El worker de Kafka envía micro-lotes cada ~3,5 s vía Databricks SQL Statement Execution API (OAuth2), evitando fragmentación de archivos.\n• **Silver (`nordic_nest_silver`):** Vistas SQL en vivo gestionadas por **dbt** que deduplican eventos (`ROW_NUMBER()`), cruzan CRM/pedidos, calculan costes de tokens y evalúan contra *ground truth*.\n• **Gold (`nordic_nest_gold`):** 6 vistas analíticas en vivo que alimentan el **Databricks AI/BI Dashboard (Lakeview)** sin retraso.\n• **Calidad:** `dbt build` ejecuta **13 modelos + 21 tests = 34/34 PASS**.",
-        de: "Wir verbinden lokales Docker mit **Databricks Unity Catalog** über eine **Medallion-Architektur**:\n• **Bronze (`nordic_nest_bronze`):** Rohe Delta-Tabellen. Der Kafka-Worker schreibt alle ~3,5 s Mikro-Batches über die Databricks SQL Statement Execution API (OAuth2).\n• **Silver (`nordic_nest_silver`):** Live-SQL-Views von **dbt** deduplizieren (`ROW_NUMBER()`), verknüpfen CRM-/Bestelldaten, berechnen Token-Kosten und vergleichen mit der Ground Truth.\n• **Gold (`nordic_nest_gold`):** 6 Live-Views für das 2-seitige **Databricks AI/BI Dashboard (Lakeview)** ohne Verzögerung.\n• **Qualität:** `dbt build` besteht **13 Modelle + 21 Tests = 34/34 PASS**!",
-        fr: "Nous relions Docker local à **Databricks Unity Catalog** via une **Architecture Médaillon** :\n• **Bronze (`nordic_nest_bronze`) :** Tables Delta brutes alimentées en micro-lots toutes les ~3,5 s via l'API Databricks SQL (OAuth2).\n• **Silver (`nordic_nest_silver`) :** Vues SQL temps réel gérées par **dbt** (déduplication `ROW_NUMBER()`, jointures CRM/commandes, coûts de tokens et évaluation sur vérité terrain).\n• **Gold (`nordic_nest_gold`) :** 6 vues analytiques en direct alimentant le **Databricks AI/BI Dashboard (Lakeview)** sans latence.\n• **Qualité :** `dbt build` valide **13 modèles + 21 tests = 34/34 PASS** !",
+        en: "**PostgreSQL** is the live operational database of the online store, holding all 50 products, 800 customers, and 1,500 orders. **CRM** stands for Customer Relationship Management (the store's customer directory). Whenever an email arrives, our worker performs a quick **CRM lookup** in PostgreSQL to check if the sender is an existing customer or a new unregistered visitor, and grabs their real order history so the AI does not have to guess.",
+        es: "**PostgreSQL** es la base de datos operativa de la tienda, donde viven los 50 productos, 800 clientes y 1.500 pedidos. **CRM** significa gestión de clientes (el directorio de clientes de la tienda). Cuando entra un email, el worker hace una búsqueda rápida en PostgreSQL para saber si quien escribe ya es cliente o es un contacto nuevo, y obtiene sus pedidos reales para que la IA responda con datos ciertos.",
+        de: "**PostgreSQL** ist die operative Datenbank des Online-Shops mit allen 50 Produkten, 800 Kunden und 1.500 Bestellungen. **CRM** steht für Kundenverwaltung. Trifft eine E-Mail ein, schaut der Worker blitzschnell in PostgreSQL nach, ob die Person bereits Kunde ist oder ein neuer Interessent, und lädt die echten Bestelldaten für die KI.",
+        fr: "**PostgreSQL** est la base de données opérationnelle du magasin contenant les 50 produits, 800 clients et 1 500 commandes. **CRM** désigne le répertoire clients. À chaque email reçu, le worker vérifie en quelques millisecondes dans PostgreSQL si l'expéditeur est déjà client ou nouveau prospect, et récupère ses vraies commandes pour guider l'IA.",
       },
     },
     {
-      id: "postgres",
-      keywords: [
-        "postgres", "postgresql", "database", "base de datos", "datenbank", "bdd", "oltp", "crm", "orders", "pedidos",
+      id: "medallion",
+      phrases: [
+        "medallion architecture", "bronze silver gold", "what is bronze", "what is silver", "what is gold",
+        "arquitectura medallion", "bronce plata oro", "medallion architektur", "architecture medaillon",
       ],
+      words: ["medallion", "medaillon", "bronze", "bronce", "silver", "plata", "silber", "argent", "gold", "oro"],
       answers: {
-        en: "**PostgreSQL 16** acts as the **OLTP operational database** (fast row-level lookups & writes), completely separate from **Databricks** (our OLAP analytics Lakehouse):\n• Holds the live `products` (50), `customers` (800, indexed by lowercase email), `orders` (1,500), and `order_items` (3,265) tables.\n• Every time an email arrives in Kafka, the worker queries PostgreSQL in milliseconds to verify whether the sender is an existing customer and fetch their order items.\n• Also stores the operational `email_triage_results`, `automated_actions`, and `manual_review_queue` tables.",
-        es: "**PostgreSQL 16** actúa como la **base de datos operacional OLTP** (consultas rápidas por fila), separada de **Databricks** (nuestro Lakehouse analítico OLAP):\n• Guarda `products` (50), `customers` (800, indexado por email), `orders` (1.500) y `order_items` (3.265).\n• Cada vez que llega un email por Kafka, el worker consulta PostgreSQL en milisegundos para saber si el remitente es cliente existente y obtener sus pedidos.\n• También almacena las tablas operativas `email_triage_results`, `automated_actions` y `manual_review_queue`.",
-        de: "**PostgreSQL 16** dient als **operationale OLTP-Datenbank** (schnelle Einzelabfragen), sauber getrennt von **Databricks** (unserem OLAP-Analytics-Lakehouse):\n• Speichert `products` (50), `customers` (800, nach E-Mail indiziert), `orders` (1.500) und `order_items` (3.265).\n• Bei jeder Kafka-E-Mail prüft der Worker in Millisekunden, ob der Absender Bestandskunde ist, und lädt die zugehörigen Bestellpositionen.\n• Speichert zudem `email_triage_results`, `automated_actions` und `manual_review_queue`.",
-        fr: "**PostgreSQL 16** joue le rôle de **base opérationnelle OLTP** (recherches rapides par ligne), bien séparée de **Databricks** (notre Lakehouse analytique OLAP) :\n• Contient `products` (50), `customers` (800, indexé par email), `orders` (1 500) et `order_items` (3 265).\n• À chaque email Kafka, le worker interroge PostgreSQL en quelques millisecondes pour vérifier si l'expéditeur est client et récupérer ses commandes.\n• Stocke aussi `email_triage_results`, `automated_actions` et `manual_review_queue`.",
+        en: "The **Medallion Architecture** organizes data in three clean stages, just like cooking a meal:\n**Bronze** stores the raw data exactly as it arrives from Kafka and the store.\n**Silver** cleans it up, removes any accidental duplicates, and connects emails with customer and order details.\n**Gold** presents ready-to-read business summaries and KPIs that directly power the executive dashboard.",
+        es: "La **Arquitectura Medallion** organiza los datos en tres capas, igual que al cocinar:\n**Bronze** guarda los datos en bruto tal como llegan de Kafka y de la tienda.\n**Silver** los limpia, elimina posibles duplicados y cruza los emails con los clientes y pedidos.\n**Gold** entrega tablas finales con KPIs listos para visualizar directamente en el dashboard.",
+        de: "Die **Medallion-Architektur** ordnet Daten in drei klaren Stufen — wie beim Kochen:\n**Bronze** speichert die Rohdaten genau so, wie sie aus Kafka ankommen.\n**Silver** bereinigt sie, entfernt Duplikate und verknüpft E-Mails mit Kunden- und Bestelldaten.\n**Gold** liefert fertige Kennzahlen für das Management-Dashboard.",
+        fr: "L'**Architecture Médaillon** organise les données en trois étapes simples, comme en cuisine :\n**Bronze** conserve les données brutes telles qu'elles arrivent de Kafka.\n**Silver** les nettoie, supprime les doublons et relie les emails aux clients et commandes.\n**Gold** fournit des indicateurs prêts à l'emploi qui alimentent directement le tableau de bord.",
       },
     },
     {
-      id: "results_metrics",
-      keywords: [
-        "result", "results", "metric", "metrics", "kpi", "accuracy", "precision", "stat", "number", "450", "roi", "hours",
-        "resultado", "resultados", "metricas", "precision", "horas",
-        "ergebnis", "ergebnisse", "kennzahlen", "genauigkeit",
-        "resultat", "resultats", "metriques", "chiffres", "precision",
+      id: "dbt",
+      phrases: [
+        "what is dbt", "que es dbt", "que hace dbt", "was macht dbt", "que fait dbt", "live sql views",
+        "sql views", "deduplication", "row number", "dbt test", "dbt tests", "dbt build",
       ],
+      words: ["dbt", "deduplication", "deduplicacion", "views", "vistas", "macro", "tests"],
       answers: {
-        en: "Here are the **verified live results** from the full **${M.total}/${M.total}** Databricks Gold run:\n• **AI Automation Rate:** `${M.autoPct}%` (`${M.fullAuto}` Full Auto + `${M.audit}` Auto w/ Audit)\n• **Manual Review Queue:** `${M.manual}` tickets (including **${M.gdpr}/${M.gdpr} GDPR guardrail overrides**)\n• **Category Accuracy (vs Ground Truth):** `${M.catAcc}%`\n• **CRM Customer Match Accuracy:** `${M.crmAcc}%` · **Language Accuracy:** `${M.langAcc}%`\n• **Mean Confidence:** `${M.conf}%` · **Avg Latency:** `${M.latSec}s`\n• **Unit Economics:** Total LLM spend of only **$${M.cost}**, unlocking **${M.hours} support agent hours**!",
-        es: "Estos son los **resultados reales verificados** de la corrida completa **${M.total}/${M.total}** en Databricks Gold:\n• **Tasa de Automatización IA:** `${M.autoPct}%` (`${M.fullAuto}` Full Auto + `${M.audit}` Auto + Auditoría)\n• **Cola de Revisión Manual:** `${M.manual}` tickets (incluidos **${M.gdpr}/${M.gdpr} overrides del guardrail GDPR**)\n• **Precisión de Categoría (vs Ground Truth):** `${M.catAcc}%`\n• **Precisión Match CRM:** `${M.crmAcc}%` · **Detección de Idioma:** `${M.langAcc}%`\n• **Confianza Media:** `${M.conf}%` · **Latencia Media:** `${M.latSec}s`\n• **ROI:** Solo **$${M.cost}** de coste total de LLM, ahorrando **${M.hours} horas de agente**.",
-        de: "Hier sind die **verifizierten Live-Ergebnisse** des kompletten **${M.total}/${M.total}**-Laufs in Databricks Gold:\n• **KI-Automatisierungsquote:** `${M.autoPct}%` (`${M.fullAuto}` Vollauto + `${M.audit}` Auto + QA)\n• **Manuelle Prüfliste:** `${M.manual}` Tickets (inkl. **${M.gdpr}/${M.gdpr} DSGVO-Guardrail-Overrides**)\n• **Kategorie-Genauigkeit (vs. Ground Truth):** `${M.catAcc}%`\n• **CRM-Matching:** `${M.crmAcc}%` · **Spracherkennung:** `${M.langAcc}%`\n• **Ø Konfidenz:** `${M.conf}%` · **Ø Latenz:** `${M.latSec}s`\n• **Wirtschaftlichkeit:** Nur **$${M.cost}** gesamte LLM-Kosten bei **${M.hours} eingesparten Agentenstunden**!",
-        fr: "Voici les **résultats réels vérifiés** sur les **${M.total}/${M.total}** emails dans Databricks Gold :\n• **Taux d'Automatisation IA :** `${M.autoPct}%` (`${M.fullAuto}` Auto complet + `${M.audit}` Auto + Audit)\n• **File de Revue Manuelle :** `${M.manual}` tickets (dont **${M.gdpr}/${M.gdpr} interceptions RGPD**)\n• **Précision de Catégorie (vs Vérité Terrain) :** `${M.catAcc}%`\n• **Correspondance CRM :** `${M.crmAcc}%` · **Détection de Langue :** `${M.langAcc}%`\n• **Confiance Moyenne :** `${M.conf}%` · **Latence Moyenne :** `${M.latSec}s`\n• **ROI :** Seulement **$${M.cost}** de coût LLM total pour **${M.hours} heures d'agent économisées** !",
+        en: "**dbt** (data build tool) is a popular Data Engineering tool that turns SQL queries into organized, tested data models inside Databricks. Here, dbt manages **13 live SQL views** for our Silver and Gold layers. Because they are live views, the moment a new email lands in Bronze, the dashboard sees it instantly with zero delay. dbt also runs **21 automatic quality tests**, including a compliance test proving zero GDPR requests were ever auto-executed.",
+        es: "**dbt** (data build tool) es una herramienta muy usada en ingeniería de datos para organizar y probar transformaciones SQL dentro de Databricks. Aquí gestiona **13 vistas SQL en vivo** para Silver y Gold: al ser vistas en vivo, en cuanto llega un email a Bronze aparece al instante en el dashboard. Además ejecuta **21 tests automáticos de calidad**, incluido uno que comprueba que ningún caso GDPR se automatizó sin un humano.",
+        de: "**dbt** (data build tool) ist ein Standardwerkzeug im Data Engineering, um SQL-Transformationen in Databricks sauber zu strukturieren und zu testen. Hier pflegt dbt **13 Live-SQL-Views** für Silver und Gold — neue E-Mails erscheinen ohne Verzögerung im Dashboard. Zusätzlich laufen **21 automatische Qualitätstests**, darunter ein DSGVO-Test mit null Verstößen.",
+        fr: "**dbt** (data build tool) est un outil phare de Data Engineering qui structure et teste les transformations SQL dans Databricks. Ici, dbt gère **13 vues SQL en direct** pour Silver et Gold : dès qu'un email arrive en Bronze, il apparaît aussitôt sur le tableau de bord. Il exécute aussi **21 tests automatiques de qualité**, dont un test garantissant qu'aucune demande RGPD n'est automatisée.",
       },
     },
     {
-      id: "docker_replay_security",
-      keywords: [
-        "docker", "compose", "container", "replay", "run", "install", "setup", "env", "secret", "oauth", "github", "security",
-        "ejecutar", "correr", "seguridad", "repetir", "arrancar",
-        "ausfuhren", "starten", "sicherheit", "wiederholen",
-        "lancer", "executer", "securite", "rejouer", "demarrer",
+      id: "databricks_lakehouse",
+      phrases: [
+        "what is databricks", "unity catalog", "delta lake", "delta tables", "lakeview", "ai bi dashboard",
+        "micro batch", "micro batches", "micro batching", "small file", "lakehouse",
       ],
+      words: ["databricks", "delta", "lakehouse", "lakeview", "dashboard", "warehouse", "catalog"],
       answers: {
-        en: "The entire local stack runs in **Docker Compose** (PostgreSQL 16, Kafka KRaft, Kafka UI, Seeder, Email Simulator, AI Triage Worker, and `dbt-databricks`):\n• **Security:** Zero secrets in Git — `.env` is gitignored, `.env.example` provides placeholders, and Databricks uses **OAuth2** (M2M Service Principal or short-lived CLI token) instead of static PATs.\n• **Live Demo Replay:** Running `make replay` (`./scripts/replay_simulation.sh`) resets Kafka topics, PostgreSQL triage tables, and Databricks live Bronze tables — replaying all 450 emails from zero without regenerating the synthetic dataset!",
-        es: "Todo el stack local corre en **Docker Compose** (PostgreSQL 16, Kafka KRaft, Kafka UI, Seeder, Email Simulator, AI Triage Worker y `dbt-databricks`):\n• **Seguridad:** Cero secretos en Git — `.env` está en `.gitignore`, `.env.example` trae placeholders y Databricks usa **OAuth2** en lugar de PATs estáticos.\n• **Replay en 1 comando:** `make replay` (`./scripts/replay_simulation.sh`) vacía Kafka, PostgreSQL (resultados IA) y las tablas live Bronze de Databricks para relanzar los 450 emails desde cero sin regenerar el dataset.",
-        de: "Der gesamte lokale Stack läuft in **Docker Compose** (PostgreSQL 16, Kafka KRaft, Kafka UI, Seeder, Simulator, AI Worker und `dbt-databricks`):\n• **Sicherheit:** Null Secrets in Git — `.env` ist in `.gitignore`, `.env.example` liefert Platzhalter und Databricks nutzt **OAuth2** statt statischer PATs.\n• **1-Befehl-Replay:** `make replay` (`./scripts/replay_simulation.sh`) leert Kafka, PostgreSQL-Ergebnisse und Databricks-Bronze-Tabellen, um alle 450 E-Mails ab 0 neu abzuspielen!",
-        fr: "Toute la stack locale tourne sous **Docker Compose** (PostgreSQL 16, Kafka KRaft, Kafka UI, Seeder, Simulateur, Worker IA et `dbt-databricks`) :\n• **Sécurité :** Zéro secret dans Git — `.env` est ignoré, `.env.example` sert de modèle et Databricks utilise **OAuth2** plutôt que des PATs statiques.\n• **Relecture en 1 commande :** `make replay` (`./scripts/replay_simulation.sh`) purge Kafka, PostgreSQL et les tables live Bronze de Databricks pour rejouer les 450 emails depuis zéro sans régénérer le dataset !",
+        en: "**Databricks** is our cloud analytics platform (a Lakehouse) where all business reporting happens. **Unity Catalog** is its secure directory of tables, and **Delta Lake** is the reliable storage format underneath. Instead of sending emails one by one, our worker sends small groups (**micro-batches**) every 3.5 seconds so Databricks stays fast and tidy, feeding a live 2-page **AI/BI Dashboard**.",
+        es: "**Databricks** es nuestra plataforma analítica en la nube (un Lakehouse) donde se analizan todos los datos. **Unity Catalog** es su catálogo seguro de tablas y **Delta Lake** el formato fiable donde se guardan. En vez de escribir email a email, el worker envía pequeños grupos (**micro-lotes**) cada 3,5 segundos para mantener un gran rendimiento y alimentar un **AI/BI Dashboard** de 2 páginas en vivo.",
+        de: "**Databricks** ist unsere Cloud-Analyseplattform (ein Lakehouse) für alle Auswertungen. **Unity Catalog** verwaltet die Tabellen sicher, **Delta Lake** ist das zuverlässige Speicherformat. Statt einzeln sendet der Worker alle 3,5 Sekunden kleine Pakete (**Mikro-Batches**), damit Databricks schnell bleibt und ein 2-seitiges Live-Dashboard speist.",
+        fr: "**Databricks** est notre plateforme analytique cloud (un Lakehouse) pour le pilotage. **Unity Catalog** organise les tables en sécurité et **Delta Lake** assure un stockage fiable. Plutôt qu'un par un, le worker envoie de petits paquets (**micro-lots**) toutes les 3,5 secondes afin de garder des performances rapides et d'alimenter un **AI/BI Dashboard** en direct sur 2 pages.",
       },
     },
     {
-      id: "synthetic_data_languages",
-      keywords: [
-        "synthetic", "dataset", "data", "product", "customer", "language", "multilingual", "ground truth", "faker", "europe",
-        "sintetico", "datos", "idioma", "idiomas", "multilingue", "productos", "clientes",
-        "synthetisch", "daten", "sprache", "sprachen", "mehrsprachig", "produkte",
-        "synthetique", "donnees", "langue", "langues", "multilingue", "produits",
+      id: "ground_truth_accuracy",
+      phrases: [
+        "ground truth", "held out ground truth", "category accuracy", "how is accuracy measured",
+        "como se mide la precision", "verdad terreno", "verite terrain",
       ],
+      words: ["accuracy", "precision", "genauigkeit", "benchmark", "benchmarking"],
       answers: {
-        en: "All data is **100% synthetic** and generated via batched async DeepSeek V4 Flash API calls (`services/data_generator/generate_dataset.py`):\n• **50 products** across 8 Scandinavian homeware categories (with `is_fragile` flags for stoneware & glass).\n• **800 customers** across 8 European countries and **5 languages** (`EN`, `ES`, `FR`, `DE`, `SV`).\n• **1,500 multi-item orders** (`3,265` line items) spanning Jan 1 – Dec 10, 2026.\n• **450 chronological emails** including 66 unregistered prospects and held-out `expected_*` ground truth joined ONLY inside Databricks Silver to measure real AI accuracy (`${M.catAcc}%`).",
-        es: "Todos los datos son **100% sintéticos**, generados en lotes asíncronos con DeepSeek V4 Flash (`services/data_generator/generate_dataset.py`):\n• **50 productos** de hogar escandinavo en 8 categorías (con marca `is_fragile` para cerámica y vidrio).\n• **800 clientes** en 8 países europeos y **5 idiomas** (`EN`, `ES`, `FR`, `DE`, `SV`).\n• **1.500 pedidos** (`3.265` líneas) entre el 1 de enero y el 10 de diciembre de 2026.\n• **450 emails cronológicos**, incluidos 66 remitentes no registrados y columnas *ground truth* guardadas aparte para medir la precisión real en Databricks (`${M.catAcc}%`).",
-        de: "Alle Daten sind **100 % synthetisch**, asynchron generiert mit DeepSeek V4 Flash (`services/data_generator/generate_dataset.py`):\n• **50 Produkte** in 8 skandinavischen Wohnkategorien (inkl. `is_fragile` für Keramik & Glas).\n• **800 Kunden** in 8 europäischen Ländern und **5 Sprachen** (`EN`, `ES`, `FR`, `DE`, `SV`).\n• **1.500 Bestellungen** (`3.265` Positionen) vom 1. Jan. bis 10. Dez. 2026.\n• **450 chronologische E-Mails** inkl. 66 nicht registrierter Interessenten und getrennter Ground Truth zur Genauigkeitsmessung in Databricks (`${M.catAcc}%`).",
-        fr: "Toutes les données sont **100 % synthétiques**, générées par lots asynchrones via DeepSeek V4 Flash (`services/data_generator/generate_dataset.py`) :\n• **50 produits** dans 8 catégories scandinaves (avec indicateur `is_fragile` pour la céramique et le verre).\n• **800 clients** dans 8 pays européens et **5 langues** (`EN`, `ES`, `FR`, `DE`, `SV`).\n• **1 500 commandes** (`3 265` lignes) du 1er janv. au 10 déc. 2026.\n• **450 emails chronologiques**, dont 66 prospects non inscrits et une vérité terrain isolée pour mesurer la vraie précision dans Databricks (`${M.catAcc}%`).",
+        en: "**Held-out ground truth** works just like an answer key hidden from a student during an exam. When we generated the 450 synthetic emails, we saved the true category, language, and customer match separately in Databricks — and never sent those answers to Kafka. After the AI makes its own prediction, Databricks compares the AI's answer against the hidden answer key, proving **${M.catAcc}% category accuracy**, **${M.crmAcc}% CRM match accuracy**, and **${M.langAcc}% language accuracy**.",
+        es: "El **ground truth oculto** funciona como la hoja de respuestas de un examen escondida al alumno. Al generar los 450 emails guardamos la categoría, el idioma y el cliente verdaderos aparte en Databricks, sin enviarlos nunca a Kafka. Después de que la IA decide por sí sola, Databricks compara su respuesta con la solución real: **${M.catAcc}% de acierto en categoría**, **${M.crmAcc}% en identificación de cliente** y **${M.langAcc}% en idioma**.",
+        de: "**Held-out Ground Truth** funktioniert wie ein versteckter Lösungsschlüssel bei einer Prüfung. Beim Erstellen der 450 E-Mails wurden echte Kategorie, Sprache und Kundenzuordnung getrennt in Databricks gespeichert und nie an Kafka gesendet. Danach vergleicht Databricks die KI-Antwort mit der Lösung: **${M.catAcc}% Kategorie-Genauigkeit**, **${M.crmAcc}% CRM-Trefferquote** und **${M.langAcc}% Spracherkennung**.",
+        fr: "La **vérité terrain isolée** (held-out ground truth) fonctionne comme un corrigé caché pendant un examen. Lors de la génération des 450 emails, la vraie catégorie et la langue ont été stockées à part dans Databricks et jamais envoyées à Kafka. Databricks compare ensuite la prédiction de l'IA au corrigé : **${M.catAcc}% de précision sur la catégorie**, **${M.crmAcc}% sur le CRM** et **${M.langAcc}% sur la langue**.",
+      },
+    },
+    {
+      id: "sentiment_urgency",
+      phrases: [
+        "sentiment score", "sentiment heatmap", "customer sentiment", "what is sentiment", "is urgent",
+        "matriz de sentimiento", "sentimiento del cliente", "stimmung", "sentiment client",
+      ],
+      words: ["sentiment", "sentimiento", "heatmap", "frustrated", "urgent", "urgency", "urgencia", "dringend"],
+      answers: {
+        en: "**Customer Sentiment** measures the emotional tone of each email on a scale from minus 1 (very frustrated) to plus 1 (happy and positive), grouped into four labels: Frustrated, Negative, Neutral, and Positive. **Urgency** detects time-sensitive situations such as a gift arriving tomorrow, broken glass, or an address fix before shipping. The **Sentiment Matrix** chart shows which topics make customers most upset — such as damaged or missing items.",
+        es: "El **Sentimiento del Cliente** mide el tono emocional del email en una escala de menos 1 (muy frustrado) a más 1 (positivo), agrupado en cuatro niveles: Frustrado, Negativo, Neutro y Positivo. La **Urgencia** detecta casos con prisa real, como un regalo para mañana, cristal roto o cambiar una dirección antes del envío. El **mapa de calor** muestra qué incidencias generan más enfado, como artículos dañados o faltantes.",
+        de: "**Kundenstimmung (Sentiment)** misst den Tonfall jeder E-Mail von minus 1 (sehr frustriert) bis plus 1 (positiv) in vier Stufen: Frustriert, Negativ, Neutral und Positiv. **Dringlichkeit** erkennt zeitkritische Fälle wie zerbrochenes Glas oder Adressänderungen vor Versand. Die **Heatmap** zeigt auf einen Blick, welche Themen die meiste Frustration auslösen.",
+        fr: "Le **Sentiment Client** mesure le ton émotionnel de chaque message entre moins 1 (très frustré) et plus 1 (positif), classé en quatre niveaux : Frustré, Négatif, Neutre et Positif. L'**Urgence** repère les cas critiques comme un cadeau pour demain, du verre cassé ou un changement d'adresse avant expédition. La **matrice de chaleur** révèle les sujets les plus sensibles.",
+      },
+    },
+    {
+      id: "charts_hotspots",
+      phrases: [
+        "product hotspots", "product issue hotspots", "fragile", "confidence histogram", "what is histogram",
+        "productos con mas tickets", "productos fragiles", "produkthotspots", "produits fragiles",
+      ],
+      words: ["hotspot", "hotspots", "fragile", "fragil", "histogram", "histograma", "histogramme", "charts", "graficos"],
+      answers: {
+        en: "The **Product Issue Hotspots** table ranks which Nordic Nest Home products trigger the most support emails, damaged-item claims, and returns. Items marked **FRAGILE** (like hand-glazed stoneware plates or glass lamps) naturally appear near the top for shipping damage, showing how support analytics can help a real retail team improve packaging. The **Confidence Histogram** groups all 450 emails into 5-point confidence buckets so you can clearly see the 85% and 95% cutoffs.",
+        es: "La tabla de **Product Issue Hotspots** muestra qué productos de Nordic Nest Home generan más quejas, roturas o devoluciones. Los artículos marcados como **FRAGILE** (cerámica o lámparas de cristal) destacan en daños de transporte, mostrando cómo la analítica ayuda a mejorar el embalaje. El **Histograma de Confianza** agrupa los 450 emails en bloques de 5 puntos para ver claramente los cortes del 85% y 95%.",
+        de: "Die Tabelle **Product Issue Hotspots** zeigt, welche Produkte die meisten Support-Tickets, Schäden oder Retouren auslösen. Als **FRAGILE** markierte Artikel wie Keramik oder Glaslampen fallen bei Transportschäden sofort auf — wertvoll für besseres Verpackungsdesign. Das **Konfidenz-Histogramm** gruppiert alle 450 E-Mails in 5-Punkte-Schritten rund um die Grenzen von 85% und 95%.",
+        fr: "Le tableau **Product Issue Hotspots** classe les produits Nordic Nest Home générant le plus de tickets, casses ou retours. Les articles marqués **FRAGILE** (céramique, lampes en verre) ressortent sur les dommages de livraison, aidant une vraie équipe à améliorer l'emballage. L'**Histogramme de Confiance** répartit les 450 emails par tranches de 5 points autour des seuils de 85% et 95%.",
+      },
+    },
+    {
+      id: "results_roi",
+      phrases: [
+        "real results", "unit economics", "how much did it cost", "hours saved", "agent hours",
+        "resultados reales", "cuanto costo", "horas ahorradas", "echte ergebnisse", "resultats reels",
+      ],
+      words: ["results", "resultados", "ergebnisse", "resultats", "kpi", "kpis", "roi", "cost", "coste", "kosten", "cout", "latency", "latencia", "tokens"],
+      answers: {
+        en: "Across all **${M.total} multilingual emails**, the system achieved **${M.autoPct}% automation** (${M.fullAuto} fully automated and ${M.audit} automated with quality check), while sending **${M.manual} emails** to human review including all **${M.gdpr} GDPR requests**. Category accuracy reached **${M.catAcc}%**, average response time was **${M.latSec} seconds**, total AI API cost was just **$${M.cost}**, and the system saved an estimated **${M.hours} hours** of support team work.",
+        es: "En los **${M.total} emails multilingües**, el sistema logró un **${M.autoPct}% de automatización** (${M.fullAuto} automáticos totales y ${M.audit} con revisión de calidad) y derivó **${M.manual} emails** a humanos, incluidos los **${M.gdpr} casos GDPR**. La precisión de categoría fue del **${M.catAcc}%**, la latencia media de **${M.latSec} segundos**, el coste total de IA de apenas **$${M.cost}** y se ahorraron unas **${M.hours} horas** de trabajo humano.",
+        de: "Bei allen **${M.total} mehrsprachigen E-Mails** erreichte das System **${M.autoPct}% Automatisierung** (${M.fullAuto} vollautomatisch, ${M.audit} mit QA-Prüfung) und leitete **${M.manual} Fälle** an Menschen weiter, inklusive aller **${M.gdpr} DSGVO-Anfragen**. Die Genauigkeit lag bei **${M.catAcc}%**, die Antwortzeit bei **${M.latSec} Sekunden**, die KI-Gesamtkosten bei nur **$${M.cost}** und es wurden rund **${M.hours} Arbeitsstunden** gespart.",
+        fr: "Sur l'ensemble des **${M.total} emails multilingues**, le système a atteint **${M.autoPct}% d'automatisation** (${M.fullAuto} automatiques complets et ${M.audit} avec contrôle qualité) et envoyé **${M.manual} cas** aux humains, dont les **${M.gdpr} demandes RGPD**. La précision atteint **${M.catAcc}%**, la latence moyenne **${M.latSec} secondes**, pour seulement **$${M.cost}** de coût IA total et environ **${M.hours} heures** d'agent économisées.",
+      },
+    },
+    {
+      id: "docker_replay",
+      phrases: [
+        "what is docker", "docker compose", "make replay", "replay script", "how to run", "run locally",
+        "que es docker", "como ejecutar", "was ist docker", "qu est ce que docker", "rejouer",
+      ],
+      words: ["docker", "container", "containers", "contenedor", "replay", "makefile", "reproducible"],
+      answers: {
+        en: "**Docker** packages every part of the project (PostgreSQL, Kafka, the simulator, the AI worker, and dbt) into neat portable boxes called containers, so anyone can launch the entire platform with one command without manual setup headaches. The **make replay** command wipes Kafka, local AI results, and Databricks live tables, then replays all 450 emails from zero — perfect for live demos and interviews.",
+        es: "**Docker** empaqueta cada pieza del proyecto (PostgreSQL, Kafka, el simulador, el worker de IA y dbt) en contenedores portátiles, para que cualquiera pueda arrancar todo el sistema con un solo comando sin peleas de instalación. El comando **make replay** vacía Kafka, los resultados locales y las tablas live de Databricks para volver a simular los 450 emails desde cero, ideal para demos y entrevistas.",
+        de: "**Docker** verpackt jede Komponente (PostgreSQL, Kafka, Simulator, KI-Worker und dbt) in portable Container, sodass jeder das ganze System mit einem Befehl starten kann. Der Befehl **make replay** setzt Kafka, lokale Ergebnisse und Databricks-Live-Tabellen zurück und spielt alle 450 E-Mails ab Null neu ab — perfekt für Live-Demos.",
+        fr: "**Docker** emballe chaque brique du projet (PostgreSQL, Kafka, simulateur, worker IA et dbt) dans des conteneurs portables pour tout lancer en une seule commande. La commande **make replay** vide Kafka, les résultats locaux et les tables live de Databricks afin de rejouer les 450 emails depuis zéro — idéal pour une démonstration en entretien.",
+      },
+    },
+    {
+      id: "code_jargon",
+      phrases: [
+        "what is json", "what is sql", "what is api", "what is temperature", "reasoning effort",
+        "prefix caching", "what does the code mean", "que significa el codigo", "que es json", "que es sql",
+        "que es api", "was ist json", "was ist sql", "qu est ce que json", "qu est ce que sql",
+      ],
+      words: ["json", "sql", "api", "temperature", "caching", "code", "codigo", "snippet", "python", "env"],
+      answers: {
+        en: "Here is a quick plain-English decoder for the code terms on this page:\n**JSON** is a tidy key-value text format computers use to exchange structured data.\n**SQL** is the standard language for querying and transforming database tables.\n**API** is a secure bridge allowing two programs to talk over the internet.\n**temperature 0.1** tells the AI to be factual and consistent rather than creative, and **prefix caching** reuses the product catalog memory so each email costs less.",
+        es: "Aquí tienes un traductor sencillo de los términos de código de esta página:\n**JSON** es un formato de texto ordenado con pares clave-valor que usan los programas para pasarse datos.\n**SQL** es el lenguaje estándar para consultar y transformar tablas en bases de datos.\n**API** es un puente seguro para que dos programas se comuniquen por internet.\n**temperature 0.1** le pide a la IA ser precisa y consistente en vez de creativa, y **prefix caching** reutiliza el catálogo en memoria para abaratar cada llamada.",
+        de: "Eine einfache Erklärung der Code-Begriffe auf dieser Seite:\n**JSON** ist ein strukturiertes Textformat, mit dem Programme Daten austauschen.\n**SQL** ist die Standardsprache für Datenbankabfragen.\n**API** ist eine sichere Schnittstelle zwischen zwei Programmen über das Internet.\n**temperature 0.1** sorgt dafür, dass die KI sachlich und konsistent bleibt, und **prefix caching** spart Kosten durch Wiederverwendung des Produktkatalogs.",
+        fr: "Voici un décodeur simple des termes techniques visibles sur la page :\n**JSON** est un format texte structuré utilisé par les programmes pour échanger des données.\n**SQL** est le langage standard pour interroger et transformer les tables.\n**API** est un pont sécurisé permettant à deux logiciels de communiquer.\n**temperature 0.1** rend l'IA factuelle et stable, et le **prefix caching** réutilise le catalogue produits pour réduire les coûts.",
+      },
+    },
+    {
+      id: "synthetic_multilingual",
+      phrases: [
+        "synthetic data", "fake data", "how many languages", "five languages", "5 languages",
+        "datos sinteticos", "que idiomas", "synthetische daten", "donnees synthetiques",
+      ],
+      words: ["synthetic", "sintetico", "sinteticos", "languages", "idiomas", "sprachen", "langues", "multilingual", "multilingue", "products", "customers", "orders"],
+      answers: {
+        en: "Every single record in this project is **100% fictional and synthetic**, so no real personal data is ever exposed. DeepSeek V4 Flash generated **50 Scandinavian homeware products**, **800 European customers**, **1,500 orders** spread across 2026, and **450 customer support emails** in **5 European languages**: English, Spanish, French, German, and Swedish. The AI detects each email's language automatically and writes its reply in that exact language.",
+        es: "Todos los registros del proyecto son **100% ficticios y sintéticos**, sin exponer nunca datos reales de personas. DeepSeek V4 Flash generó **50 productos escandinavos**, **800 clientes europeos**, **1.500 pedidos** a lo largo de 2026 y **450 emails** en **5 idiomas europeos**: inglés, español, francés, alemán y sueco. La IA detecta el idioma sola y responde en el mismo idioma del cliente.",
+        de: "Alle Daten sind **100% synthetisch und fiktiv**, sodass niemals echte Kundendaten offengelegt werden. DeepSeek V4 Flash erstellte **50 skandinavische Produkte**, **800 europäische Kunden**, **1.500 Bestellungen** über das Jahr 2026 und **450 E-Mails** in **5 Sprachen**: Englisch, Spanisch, Französisch, Deutsch und Schwedisch. Die KI erkennt die Sprache automatisch und antwortet passend.",
+        fr: "Toutes les données du projet sont **100% fictives et synthétiques**, sans aucune vraie donnée personnelle. DeepSeek V4 Flash a créé **50 produits scandinaves**, **800 clients européens**, **1 500 commandes** sur 2026 et **450 emails** en **5 langues** : anglais, espagnol, français, allemand et suédois. L'IA détecte automatiquement la langue et répond dans la langue du client.",
+      },
+    },
+    {
+      id: "security_oauth",
+      phrases: [
+        "oauth2", "zero secrets", "no secrets", "personal access token", "env example",
+        "seguridad", "sin secretos", "claves privadas", "sicherheit", "securite",
+      ],
+      words: ["security", "oauth", "oauth2", "secrets", "credentials", "gitignore", "pat", "pats"],
+      answers: {
+        en: "Security is built in from day one: no API keys, passwords, or private workspace URLs exist anywhere in the public GitHub repository. All local credentials stay in a private file ignored by Git, while a public template file shows placeholders so anyone can configure their own keys. For Databricks, the project uses modern **OAuth2** authentication instead of risky long-lived static passwords.",
+        es: "La seguridad está cuidada desde el primer día: no hay ninguna API key, contraseña ni URL privada en el repositorio de GitHub. Las credenciales viven en un archivo local ignorado por Git y en el repositorio solo existe una plantilla de ejemplo con marcadores. Además, la conexión a Databricks usa **OAuth2** moderno en lugar de tokens fijos permanentes.",
+        de: "Sicherheit ist von Anfang an eingebaut: Weder API-Schlüssel noch Passwörter oder private URLs stehen im öffentlichen GitHub-Repository. Lokale Zugangsdaten bleiben in einer von Git ignorierten Datei, während eine Vorlage Platzhalter zeigt. Für Databricks nutzt das Projekt modernes **OAuth2** statt langlebiger statischer Passwörter.",
+        fr: "La sécurité est intégrée dès le départ : aucune clé API, aucun mot de passe ni aucune URL privée ne figure sur GitHub. Les identifiants restent dans un fichier local ignoré par Git, accompagné d'un modèle d'exemple. Pour Databricks, le projet utilise l'authentification moderne **OAuth2** plutôt que des jetons statiques permanents.",
+      },
+    },
+    {
+      id: "author",
+      phrases: [
+        "who built", "who made", "who created", "rositsa", "quien hizo", "quien creo", "wer hat", "qui a cree", "qui a fait",
+      ],
+      words: ["author", "autora", "creator", "creadora", "portfolio", "linkedin", "cv", "resume"],
+      answers: {
+        en: "This project was designed and built by **Rositsa Racheva Kaloyanova** as a hands-on Data and AI Engineering portfolio showcase. It combines real-time streaming (Kafka), operational databases (PostgreSQL), applied AI (DeepSeek V4 Flash), cloud Lakehouse transformations (Databricks and dbt), and strict GDPR governance in one clean, reproducible Docker repository.",
+        es: "Este proyecto fue diseñado y construido por **Rositsa Racheva Kaloyanova** como proyecto práctico de portfolio en Data y AI Engineering. Combina streaming en tiempo real (Kafka), bases de datos operativas (PostgreSQL), IA aplicada (DeepSeek V4 Flash), analítica Lakehouse (Databricks y dbt) y cumplimiento GDPR en un repositorio reproducible con Docker.",
+        de: "Dieses Projekt wurde von **Rositsa Racheva Kaloyanova** als praxisnahes Portfolio-Projekt für Data und AI Engineering entwickelt. Es verbindet Echtzeit-Streaming (Kafka), operative Datenbanken (PostgreSQL), angewandte KI (DeepSeek V4 Flash), Lakehouse-Analytik (Databricks und dbt) und DSGVO-Compliance in einem reproduzierbaren Docker-Projekt.",
+        fr: "Ce projet a été conçu et développé par **Rositsa Racheva Kaloyanova** comme projet de portfolio en Data et AI Engineering. Il réunit streaming temps réel (Kafka), base opérationnelle (PostgreSQL), IA appliquée (DeepSeek V4 Flash), Lakehouse (Databricks et dbt) et gouvernance RGPD dans un dépôt Docker reproductible.",
+      },
+    },
+    {
+      id: "greeting_easter_egg",
+      phrases: [
+        "who are you", "quien eres", "wer bist du", "qui es tu", "good morning", "buenos dias",
+      ],
+      words: ["hello", "hi", "hey", "hola", "buenas", "hallo", "bonjour", "salut", "bender", "futurama", "rosibot"],
+      answers: {
+        en: "Hey there! I am **RosiBot**, Rositsa's retro-metal robot guide inspired by classic sci-fi cartoons (only much more polite!). Ask me about any word, colored box, chart, or tool on this page and I will explain it in plain English.",
+        es: "Hola, soy **RosiBot**, el robot guía retro-metálico de Rositsa inspirado en los robots clásicos de ciencia ficción (pero mucho más educado). Pregúntame por cualquier palabra, recuadro, gráfico o herramienta de la página y te lo explico sin tecnicismos.",
+        de: "Hallo! Ich bin **RosiBot**, Rositsas glänzender Retro-Roboter im klassischen Sci-Fi-Stil — nur viel höflicher. Frag mich nach jedem Begriff, Kasten, Diagramm oder Tool auf dieser Seite und ich erkläre es einfach und verständlich.",
+        fr: "Bonjour ! Je suis **RosiBot**, le robot rétro-métallique de Rositsa inspiré des dessins animés de science-fiction (en beaucoup plus poli !). Posez-moi une question sur n'importe quel mot, encadré, graphique ou outil de cette page.",
       },
     },
   ];
 
-  /** Strip accents & lowercase text for reliable multilingual matching. */
+  /** Strip accents & punctuation for clean matching across EN, ES, DE, and FR. */
   function normalize(str) {
     return (str || "")
       .toLowerCase()
@@ -342,15 +524,15 @@
       .trim();
   }
 
-  /** Light heuristic to auto-switch language if the visitor types in ES, DE, FR, or EN. */
+  /** Detect language gently only when strong language markers appear in the user's message. */
   function detectLanguage(rawText, fallbackLang) {
     const t = " " + normalize(rawText) + " ";
     const scores = { en: 0, es: 0, de: 0, fr: 0 };
     const hints = {
-      es: [" que ", " como ", " para ", " proyecto ", " hola ", " funciona ", " resultados ", " datos ", " confianza ", " porque ", " donde ", " cual "],
-      de: [" was ", " wie ", " ist ", " sind ", " projekt ", " hallo ", " funktioniert ", " ergebnisse ", " daten ", " dsgvo ", " konfidenz ", " worum ", " warum "],
-      fr: [" que ", " comment ", " est ", " projet ", " bonjour ", " fonctionne ", " resultats ", " donnees ", " rgpd ", " confiance ", " quel ", " pourquoi ", " salut "],
-      en: [" what ", " how ", " why ", " does ", " project ", " hello ", " results ", " confidence ", " explain ", " built ", " work "],
+      es: [" que ", " como ", " significa ", " proyecto ", " hola ", " funciona ", " recuadro ", " rojo ", " confianza ", " porque ", " donde ", " cual ", " son "],
+      de: [" was ", " wie ", " bedeutet ", " projekt ", " hallo ", " funktioniert ", " kasten ", " roter ", " dsgvo ", " konfidenz ", " worum ", " warum ", " sind "],
+      fr: [" comment ", " signifie ", " projet ", " bonjour ", " fonctionne ", " encadre ", " rouge ", " rgpd ", " confiance ", " quel ", " pourquoi ", " salut ", " sont "],
+      en: [" what ", " how ", " why ", " does ", " mean ", " means ", " project ", " hello ", " red box ", " explain ", " built "],
     };
     Object.keys(hints).forEach((lang) => {
       hints[lang].forEach((h) => {
@@ -359,10 +541,10 @@
     });
     if (/[¿¡ñ]/.test(rawText.toLowerCase())) scores.es += 2;
     if (/[äöüß]/.test(rawText.toLowerCase())) scores.de += 2;
-    if (/[çœ]|qu['’]|l['’]|d['’]/.test(rawText.toLowerCase())) scores.fr += 2;
+    if (/[çœ]|qu['’]|l['’]|d['’]|c['’]est/.test(rawText.toLowerCase())) scores.fr += 2;
 
     let best = fallbackLang;
-    let bestScore = 0;
+    let bestScore = scores[fallbackLang] || 0;
     Object.keys(scores).forEach((lang) => {
       if (scores[lang] > bestScore) {
         bestScore = scores[lang];
@@ -372,21 +554,30 @@
     return best;
   }
 
-  /** Score every KB entry against the visitor's question and return the best match. */
+  /**
+   * Match user question using whole-word tokens and weighted phrases so
+   * short words never accidentally match inside unrelated words.
+   */
   function findAnswer(query, lang) {
     const norm = normalize(query);
+    const wordSet = new Set(norm.split(" ").filter(Boolean));
     let bestEntry = null;
     let bestScore = 0;
 
     KB.forEach((entry) => {
       let score = 0;
-      entry.keywords.forEach((kw) => {
-        const nkw = normalize(kw);
-        if (!nkw) return;
-        if (norm === nkw) {
-          score += 5;
-        } else if (norm.includes(nkw)) {
-          score += nkw.includes(" ") ? 4 : 2;
+      // High weight for multi-word exact phrase hits
+      (entry.phrases || []).forEach((ph) => {
+        const nph = normalize(ph);
+        if (nph && norm.includes(nph)) {
+          score += nph.split(" ").length >= 3 ? 12 : 8;
+        }
+      });
+      // Exact whole-word token matches (never partial substring accidents)
+      (entry.words || []).forEach((w) => {
+        const nw = normalize(w);
+        if (nw && wordSet.has(nw)) {
+          score += 3;
         }
       });
       if (score > bestScore) {
@@ -401,23 +592,20 @@
     return UI[lang].fallback;
   }
 
-  /** Render lightweight safe Markdown (**bold**, *italic*, `code`, newlines) inside bubbles. */
-  function formatMarkdown(text) {
+  /** Format clean readable paragraphs and bold highlights without noisy symbols. */
+  function formatReply(text) {
     return text
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g, "<em>$1</em>")
-      .replace(/`(.+?)`/g, "<code>$1</code>")
-      .replace(/\n/g, "<br>");
+      .replace(/\n/g, "<br><br>");
   }
 
-  /** Inject RosiBot CSS cleanly into document head. */
+  /** Inject RosiBot stylesheet into document head. */
   function injectStyles() {
     const style = document.createElement("style");
     style.textContent = `
-      /* RosiBot Floating Mascot & Drawer */
       .rb-launcher {
         position: fixed;
         right: 24px;
@@ -446,39 +634,27 @@
         align-items: flex-start;
         line-height: 1.15;
       }
-      .rb-launcher-title {
-        font-weight: 700;
-        font-size: 0.88rem;
-      }
+      .rb-launcher-title { font-weight: 700; font-size: 0.88rem; }
       .rb-launcher-langs {
         font-family: var(--font-mono, monospace);
         font-size: 0.66rem;
         color: #0D8A6A;
         font-weight: 600;
       }
-      .rb-eyes {
-        transform-origin: 40px 39px;
-        animation: rbBlink 5.5s infinite;
-      }
+      .rb-eyes { transform-origin: 40px 39px; animation: rbBlink 5.5s infinite; }
       @keyframes rbBlink {
         0%, 94%, 100% { transform: scaleY(1); }
         97% { transform: scaleY(0.12); }
       }
-      .rb-antenna-orb {
-        animation: rbGlow 2.4s ease-in-out infinite;
-      }
-      @keyframes rbGlow {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.55; }
-      }
+      .rb-antenna-orb { animation: rbGlow 2.4s ease-in-out infinite; }
+      @keyframes rbGlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-      /* Chat Drawer */
       .rb-drawer {
         position: fixed;
         right: 24px;
-        bottom: 94px;
-        width: min(410px, calc(100vw - 32px));
-        max-height: min(620px, calc(100vh - 120px));
+        bottom: 92px;
+        width: min(430px, calc(100vw - 32px));
+        max-height: min(650px, calc(100vh - 110px));
         background: #FFFFFF;
         border: 1.5px solid #D2CBC0;
         border-radius: 20px;
@@ -501,40 +677,17 @@
       .rb-head {
         background: #171D23;
         color: #F7F5F0;
-        padding: 14px 16px;
+        padding: 13px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
       }
-      .rb-head-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .rb-name {
-        font-weight: 700;
-        font-size: 0.98rem;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .rb-status-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #0D8A6A;
-        display: inline-block;
-      }
-      .rb-sub {
-        font-size: 0.72rem;
-        color: #B4C0CB;
-      }
-      .rb-head-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
+      .rb-head-left { display: flex; align-items: center; gap: 10px; }
+      .rb-name { font-weight: 700; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; }
+      .rb-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #0D8A6A; display: inline-block; }
+      .rb-sub { font-size: 0.74rem; color: #B4C0CB; }
+      .rb-head-actions { display: flex; align-items: center; gap: 6px; }
       .rb-close {
         background: rgba(255,255,255,0.12);
         border: none;
@@ -549,11 +702,10 @@
       }
       .rb-close:hover { background: rgba(255,255,255,0.22); }
 
-      /* Language Bar */
       .rb-langbar {
         display: flex;
         gap: 6px;
-        padding: 9px 14px;
+        padding: 8px 14px;
         background: #F7F5F0;
         border-bottom: 1px solid #E5E0D6;
       }
@@ -576,7 +728,6 @@
         color: #FFFFFF;
       }
 
-      /* Messages Area */
       .rb-messages {
         flex: 1;
         overflow-y: auto;
@@ -587,11 +738,11 @@
         background: #FCFBF8;
       }
       .rb-msg {
-        max-width: 90%;
-        padding: 10px 13px;
+        max-width: 92%;
+        padding: 11px 14px;
         border-radius: 14px;
-        font-size: 0.84rem;
-        line-height: 1.5;
+        font-size: 0.85rem;
+        line-height: 1.55;
         animation: rbMsgIn 0.2s ease;
       }
       @keyframes rbMsgIn {
@@ -605,13 +756,6 @@
         color: #171D23;
         border-bottom-left-radius: 4px;
       }
-      .rb-msg.bot code {
-        font-family: var(--font-mono, monospace);
-        font-size: 0.77rem;
-        background: #EFECE4;
-        padding: 1px 5px;
-        border-radius: 4px;
-      }
       .rb-msg.user {
         align-self: flex-end;
         background: #171D23;
@@ -619,9 +763,8 @@
         border-bottom-right-radius: 4px;
       }
 
-      /* Quick Topic Chips */
       .rb-chips {
-        padding: 8px 14px 10px;
+        padding: 8px 12px;
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
@@ -635,7 +778,7 @@
         background: #FFFFFF;
         color: #171D23;
         font-family: inherit;
-        font-size: 0.74rem;
+        font-size: 0.73rem;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.14s ease;
@@ -646,7 +789,6 @@
         background: #E7F2F8;
       }
 
-      /* Input Form */
       .rb-form {
         display: flex;
         gap: 8px;
@@ -685,14 +827,14 @@
     document.head.appendChild(style);
   }
 
-  /** Build DOM elements, attach listeners, and expose `window.openRosiBot()`. */
+  /** Build the RosiBot DOM, bind per-language threads, and expose test/open hooks. */
   function init() {
     injectStyles();
 
     let currentLang = "en";
     let isOpen = false;
 
-    // Keep an isolated chat thread per language so switching EN/ES/DE/FR never mixes languages
+    // Isolated conversation history per language so each flag shows strictly one language
     const historyByLang = {
       en: [{ role: "bot", text: UI.en.welcome }],
       es: [{ role: "bot", text: UI.es.welcome }],
@@ -700,7 +842,6 @@
       fr: [{ role: "bot", text: UI.fr.welcome }],
     };
 
-    // Floating launcher button
     const launcher = document.createElement("button");
     launcher.className = "rb-launcher";
     launcher.type = "button";
@@ -713,7 +854,6 @@
       </span>
     `;
 
-    // Chat drawer container
     const drawer = document.createElement("aside");
     drawer.className = "rb-drawer";
     drawer.setAttribute("aria-label", "RosiBot Interactive Assistant");
@@ -756,20 +896,19 @@
     const subtitle = drawer.querySelector("#rb-subtitle");
     const fabLabel = launcher.querySelector("#rb-fab-label");
 
-    /** Re-render the entire message pane strictly for the currently active language. */
     function renderMessages() {
       const items = historyByLang[currentLang] || [];
       msgBox.innerHTML = items
-        .map((m) => `<div class="rb-msg ${m.role}">${formatMarkdown(m.text)}</div>`)
+        .map((m) => `<div class="rb-msg ${m.role}">${formatReply(m.text)}</div>`)
         .join("");
       msgBox.scrollTop = msgBox.scrollHeight;
     }
 
-    function appendMessage(role, markdownText) {
-      historyByLang[currentLang].push({ role, text: markdownText });
+    function appendMessage(role, text) {
+      historyByLang[currentLang].push({ role, text });
       const div = document.createElement("div");
       div.className = `rb-msg ${role}`;
-      div.innerHTML = formatMarkdown(markdownText);
+      div.innerHTML = formatReply(text);
       msgBox.appendChild(div);
       msgBox.scrollTop = msgBox.scrollHeight;
     }
@@ -783,7 +922,6 @@
       });
     }
 
-    /** Switch active language cleanly — updates all labels, chips, and displays only that language's thread. */
     function setLanguage(lang) {
       if (!UI[lang]) return;
       currentLang = lang;
@@ -802,14 +940,13 @@
     function handleQuestion(rawText) {
       const q = (rawText || "").trim();
       if (!q) return;
-      // If visitor explicitly types in another supported language, switch to that language's clean thread first
       const detected = detectLanguage(q, currentLang);
       if (detected !== currentLang) {
         setLanguage(detected);
       }
       appendMessage("user", q);
       const reply = findAnswer(q, currentLang);
-      setTimeout(() => appendMessage("bot", reply), 200);
+      setTimeout(() => appendMessage("bot", reply), 180);
     }
 
     function toggleDrawer(forceOpen) {
@@ -838,11 +975,9 @@
       handleQuestion(q);
     });
 
-    // Initialize default English thread (single clean greeting)
     setLanguage("en");
-
-    // Expose global opener so buttons in the page hero can launch RosiBot directly
     window.openRosiBot = () => toggleDrawer(true);
+    window._rosibotFindAnswer = findAnswer;
   }
 
   if (document.readyState === "loading") {
