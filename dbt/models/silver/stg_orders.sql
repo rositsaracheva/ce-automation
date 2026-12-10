@@ -1,3 +1,4 @@
+-- Silver staging view: standardizes e-commerce orders and derives monthly grain for trend charts
 SELECT
     TRIM(order_id) AS order_id,
     TRIM(customer_id) AS customer_id,

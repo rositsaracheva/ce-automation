@@ -1,3 +1,4 @@
+-- Silver staging view: cleans product catalog attributes and computes gross margin %
 SELECT
     TRIM(product_id) AS product_id,
     TRIM(sku) AS sku,

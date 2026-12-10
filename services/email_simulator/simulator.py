@@ -40,8 +40,10 @@ logger = logging.getLogger(__name__)
 
 
 def fetch_unsent_emails(dsn: str) -> list[dict]:
+    """Fetch all unsent raw customer emails in strict chronological order (no ground-truth columns)."""
     with psycopg.connect(dsn) as conn:
         with conn.cursor() as cur:
+            # Select ONLY customer-visible email fields so the AI worker never sees expected labels
             cur.execute(
                 """
                 SELECT email_id, received_at, sender_email, sender_name, subject, body
@@ -55,6 +57,7 @@ def fetch_unsent_emails(dsn: str) -> list[dict]:
 
 
 def mark_emails_sent(dsn: str, email_ids: list[str]) -> None:
+    """Persist dispatch progress in PostgreSQL so restarts resume instead of re-sending duplicates."""
     if not email_ids:
         return
     with psycopg.connect(dsn) as conn:
@@ -71,8 +74,10 @@ def mark_emails_sent(dsn: str, email_ids: list[str]) -> None:
 
 
 async def start_producer_with_retry(bootstrap_servers: str) -> AIOKafkaProducer:
+    """Connect to the Kafka broker with retries while Docker finishes container boot."""
     for attempt in range(1, 31):
         try:
+            # `acks="all"` ensures each email event is durably committed by Kafka before moving on
             producer = AIOKafkaProducer(
                 bootstrap_servers=bootstrap_servers,
                 value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
@@ -89,10 +94,11 @@ async def start_producer_with_retry(bootstrap_servers: str) -> AIOKafkaProducer:
 
 
 async def run_simulator() -> None:
+    """Main simulation loop: emits 1-10 emails every 5 seconds until the entire inbox is sent."""
     load_dotenv(ROOT_DIR / ".env")
     settings = load_settings()
 
-    # Wait briefly for PostgreSQL seed data to be present
+    # Wait for the one-shot seeder container to populate `support_emails_seed`
     for attempt in range(1, 60):
         try:
             with psycopg.connect(settings.pg_dsn) as conn:
@@ -105,6 +111,7 @@ async def run_simulator() -> None:
             logger.info("Waiting for PostgreSQL seed table (%d/60): %s", attempt, exc)
         await asyncio.sleep(2)
 
+    # Support explicit full replay when SIMULATOR_RESET=true is passed
     if os.getenv("SIMULATOR_RESET", "false").lower() == "true":
         logger.info("SIMULATOR_RESET=true -> resetting sent_to_kafka flags to FALSE")
         with psycopg.connect(settings.pg_dsn) as conn:
@@ -121,7 +128,7 @@ async def run_simulator() -> None:
         )
         return
 
-    # Optional initial delay so the AI triage consumer finishes starting up first
+    # Brief grace period so the AI triage worker finishes subscribing before batch #1 lands
     startup_delay = float(os.getenv("SIMULATOR_STARTUP_DELAY_SECONDS", "6"))
     if startup_delay > 0:
         logger.info("Waiting %.1fs for AI triage consumer readiness...", startup_delay)
@@ -146,12 +153,14 @@ async def run_simulator() -> None:
     try:
         while cursor < total_to_send:
             batch_num += 1
+            # Randomly pick between 1 and 10 emails to mimic realistic bursts in inbox volume
             batch_size = rng.randint(settings.simulator_min_batch, settings.simulator_max_batch)
             chunk = emails[cursor : cursor + batch_size]
             cursor += len(chunk)
 
             sent_ids: list[str] = []
             for row in chunk:
+                # Build the raw Kafka event payload (partitioned by `email_id` key)
                 payload = {
                     "email_id": row["email_id"],
                     "received_at": row["received_at"].isoformat(),
@@ -168,6 +177,7 @@ async def run_simulator() -> None:
                 )
                 sent_ids.append(row["email_id"])
 
+            # Mark batch as dispatched and sleep 5s before the next wave
             mark_emails_sent(settings.pg_dsn, sent_ids)
             sent_count += len(sent_ids)
             logger.info(

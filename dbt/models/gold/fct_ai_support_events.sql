@@ -1,3 +1,5 @@
+-- Gold live fact view (1 row per triaged email): primary wide dataset backing
+-- the Databricks AI/BI Dashboard with precomputed binary flags for cross-filtering.
 SELECT
     *,
     CASE WHEN routing_decision IN ('AUTO_EXECUTED', 'AUTO_WITH_AUDIT') THEN 1 ELSE 0 END AS automated_flag,

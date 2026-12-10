@@ -36,6 +36,7 @@ DATA_DIR = Path(os.getenv("DATA_DIR", str(ROOT_DIR / "data" / "generated")))
 
 
 def load_csv(name: str) -> list[dict[str, str]]:
+    """Read one generated synthetic CSV file from DATA_DIR into a list of row dicts."""
     path = DATA_DIR / f"{name}.csv"
     if not path.exists():
         raise FileNotFoundError(
@@ -56,6 +57,7 @@ def parse_ts(v: str) -> datetime:
 
 
 def wait_for_postgres(dsn: str, timeout_s: int = 60) -> None:
+    """Block until PostgreSQL accepts SQL connections inside the Docker Compose network."""
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         try:
@@ -69,6 +71,7 @@ def wait_for_postgres(dsn: str, timeout_s: int = 60) -> None:
 
 
 def seed_postgres(settings: Settings) -> dict[str, list[dict[str, str]]]:
+    """Idempotently load all 5 synthetic reference/seed tables into local PostgreSQL."""
     print("Connecting to PostgreSQL...", flush=True)
     wait_for_postgres(settings.pg_dsn)
 
@@ -232,6 +235,7 @@ def seed_postgres(settings: Settings) -> dict[str, list[dict[str, str]]]:
 
 
 async def seed_databricks_bronze(settings: Settings, data: dict[str, list[dict[str, str]]]) -> None:
+    """Create Unity Catalog schemas/Bronze Delta tables and bulk-load the 5 reference datasets."""
     if not settings.databricks_enabled:
         print("Databricks credentials not configured — skipping Databricks Bronze seed.", flush=True)
         return

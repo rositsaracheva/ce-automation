@@ -1,3 +1,5 @@
+-- Silver live deduplication view: handles at-least-once Kafka delivery by keeping
+-- only the most recent AI triage decision per `email_id` (`rn = 1`).
 WITH ranked AS (
     SELECT
         TRIM(email_id) AS email_id,

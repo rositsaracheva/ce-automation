@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+# Controlled support taxonomy used both in the LLM prompt and downstream dbt validation
 VALID_CATEGORIES = [
     "ORDER_STATUS",
     "DAMAGED_ITEM",
@@ -21,6 +22,7 @@ VALID_CATEGORIES = [
     "COMPLAINT_OTHER",
 ]
 
+# Allowed downstream automation / escalation actions
 VALID_ACTIONS = [
     "SEND_TRACKING_UPDATE",
     "ISSUE_REPLACEMENT",
@@ -40,6 +42,11 @@ VALID_LANGUAGES = ["en", "es", "fr", "de", "sv"]
 
 
 def build_triage_system_prompt(catalog_summary: str) -> str:
+    """
+    Build the static system prompt injected once per worker startup.
+    Keeping the 50-product catalog inside the static system prompt enables
+    automatic prompt-prefix caching on Inceptron, reducing cost and latency.
+    """
     return f"""You are the AI Customer Experience Triage Engine for **Nordic Nest Home**, a European Scandinavian minimalist homeware e-commerce brand.
 
 Your job is to analyze an incoming customer support email together with CRM lookup context from our operational database (customer record, matched orders, and product catalog), and return a strictly valid JSON triage decision.
@@ -84,6 +91,7 @@ Return ONLY a valid JSON object (no markdown fences) with these EXACT keys:
 
 
 def build_triage_user_prompt(email: dict[str, Any], crm_context: dict[str, Any]) -> str:
+    """Combine one raw Kafka email payload with its live PostgreSQL CRM/order lookup context."""
     return (
         "### Incoming Customer Email\n"
         f"- Email ID: {email['email_id']}\n"

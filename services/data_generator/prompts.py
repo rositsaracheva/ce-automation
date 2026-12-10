@@ -27,6 +27,7 @@ SYSTEM_JSON_GENERATOR = (
 
 
 def build_products_prompt() -> str:
+    """Build the DeepSeek V4 Flash prompt to generate 50 Scandinavian homeware SKUs across 8 categories."""
     cats = ", ".join(PRODUCT_CATEGORIES)
     return f"""Generate exactly 50 distinct, realistic Scandinavian homeware products for Nordic Nest Home.
 
@@ -52,6 +53,7 @@ Return a JSON object with a single key `"products"` containing an array of exact
 
 
 def build_customers_batch_prompt(batch_idx: int, count: int, country_plan: dict[str, int]) -> str:
+    """Build a batched prompt for generating culturally authentic European customer profiles."""
     plan_str = ", ".join(f"{country}: {n}" for country, n in country_plan.items())
     return f"""Generate batch #{batch_idx} of exactly {count} unique, realistic European e-commerce customers for Nordic Nest Home.
 
@@ -90,6 +92,7 @@ def build_orders_batch_prompt(
     customer_sample: list[dict],
     product_catalog_compact: list[dict],
 ) -> str:
+    """Build a batched prompt for generating realistic multi-item orders referencing real customers & products."""
     cust_lines = "\n".join(
         f"- {c['customer_id']} | {c['country']} | tier={c['loyalty_tier']}"
         for c in customer_sample
@@ -125,6 +128,7 @@ Return a JSON object with a single key `"orders"` containing an array of exactly
 
 
 def build_emails_batch_prompt(batch_idx: int, specs: list[dict]) -> str:
+    """Build a batched prompt to author realistic multilingual emails grounded in our real orders/customers."""
     spec_lines = []
     for i, s in enumerate(specs, start=1):
         order_info = (

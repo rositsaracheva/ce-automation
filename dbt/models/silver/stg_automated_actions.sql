@@ -1,3 +1,4 @@
+-- Silver live deduplication view: keeps the latest action/escalation status per `email_id`
 WITH ranked AS (
     SELECT
         TRIM(email_id) AS email_id,

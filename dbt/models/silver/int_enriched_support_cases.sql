@@ -1,3 +1,6 @@
+-- Silver intermediate view: enriches deduplicated AI triage decisions with CRM customer
+-- attributes, order totals, token unit economics, estimated agent time saved, and
+-- held-out simulation ground truth for unbiased accuracy benchmarking.
 SELECT
     t.email_id,
     t.received_at,

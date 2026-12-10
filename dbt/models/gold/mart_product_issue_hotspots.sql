@@ -1,3 +1,5 @@
+-- Gold mart: explodes comma-separated product IDs matched by the AI and joins the
+-- product catalog to pinpoint SKUs driving the most damage, missing-item, and return tickets.
 WITH exploded AS (
     SELECT
         e.email_id,

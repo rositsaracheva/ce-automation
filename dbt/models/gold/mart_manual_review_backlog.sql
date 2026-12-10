@@ -1,3 +1,5 @@
+-- Gold operational queue: prioritizes all MANUAL_REVIEW tickets (GDPR DPO + low-confidence escalations)
+-- by CRITICAL -> HIGH -> NORMAL priority and newest processed timestamp.
 SELECT
     email_id,
     processed_at,

@@ -8,37 +8,39 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    # Inceptron / DeepSeek
+    """Immutable runtime settings loaded once from `.env` / container environment variables."""
+
+    # Inceptron API credentials and DeepSeek V4 Flash model identifiers
     inceptron_api_key: str
     inceptron_base_url: str
     inceptron_gen_model: str
     inceptron_triage_model: str
 
-    # PostgreSQL
+    # Local PostgreSQL operational database connection details
     pg_host: str
     pg_port: int
     pg_db: str
     pg_user: str
     pg_password: str
 
-    # Kafka
+    # Apache Kafka broker, topics (main stream + Dead Letter Queue), and consumer group
     kafka_bootstrap_servers: str
     kafka_email_topic: str
     kafka_dlq_topic: str
     kafka_consumer_group: str
 
-    # Simulator
+    # Traffic simulation cadence (publishes a random batch of 1-10 emails every 5 seconds)
     simulator_interval_seconds: float
     simulator_min_batch: int
     simulator_max_batch: int
 
-    # AI Confidence Policy
+    # Deterministic AI routing thresholds & mandatory compliance overrides
     confidence_auto_threshold: float
     confidence_audit_threshold: float
     always_manual_categories: tuple[str, ...]
     triage_max_concurrency: int
 
-    # Databricks
+    # Databricks Unity Catalog & SQL Warehouse settings for real-time Bronze ingestion
     databricks_host: str
     databricks_http_path: str
     databricks_catalog: str
@@ -49,6 +51,7 @@ class Settings:
 
     @property
     def pg_dsn(self) -> str:
+        """Build a libpq-compatible PostgreSQL connection string for psycopg."""
         return (
             f"host={self.pg_host} port={self.pg_port} dbname={self.pg_db} "
             f"user={self.pg_user} password={self.pg_password}"
@@ -56,11 +59,13 @@ class Settings:
 
     @property
     def databricks_warehouse_id(self) -> str:
+        """Extract the SQL Warehouse ID from its HTTP path (e.g., `/sql/1.0/warehouses/<id>`)."""
         path = self.databricks_http_path.strip().rstrip("/")
         return path.split("/")[-1] if path else ""
 
     @property
     def databricks_enabled(self) -> bool:
+        """Return True only when both Databricks endpoint and OAuth credentials are present."""
         has_host = bool(self.databricks_host and self.databricks_warehouse_id)
         has_auth = bool(
             (self.databricks_client_id and self.databricks_client_secret)
@@ -70,6 +75,8 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    """Read environment variables with sensible local-Docker defaults into a Settings object."""
+    # Parse comma-separated compliance categories that must ALWAYS go to manual human review
     manual_cats = tuple(
         c.strip().upper()
         for c in os.getenv("ALWAYS_MANUAL_CATEGORIES", "GDPR_REQUEST").split(",")

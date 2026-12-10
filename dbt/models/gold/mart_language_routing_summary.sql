@@ -1,3 +1,4 @@
+-- Gold mart: compares AI volume, automation rate, confidence, accuracy, and latency across EN/ES/FR/DE/SV
 SELECT
     detected_language,
     language_name,

@@ -21,6 +21,7 @@ load_dotenv(ROOT / ".env")
 
 
 def run_dbx_queries(profile: str, warehouse_id: str, catalog: str, gold: str) -> list[dict]:
+    """Run all 6 Gold-layer analytics queries in parallel via the Databricks CLI."""
     queries = [
         f"SELECT total_emails_processed, total_automated, total_full_auto, total_auto_with_audit, total_manual_review, total_gdpr_guardrail_overrides, total_urgent_tickets, automation_rate, full_auto_rate, manual_review_rate, avg_confidence_score, avg_sentiment_score, category_accuracy_rate, customer_id_accuracy_rate, language_accuracy_rate, avg_llm_latency_ms, total_tokens_consumed, total_estimated_cost_usd, total_agent_hours_saved FROM `{catalog}`.`{gold}`.mart_ai_performance_kpis",
         f"SELECT category, SUM(full_auto_flag) AS full_auto, SUM(auto_audit_flag) AS auto_audit, SUM(manual_review_flag) AS manual_review, COUNT(*) AS total, ROUND(AVG(confidence_score),1) AS avg_conf FROM `{catalog}`.`{gold}`.fct_ai_support_events GROUP BY category ORDER BY total DESC",
@@ -52,6 +53,7 @@ def run_dbx_queries(profile: str, warehouse_id: str, catalog: str, gold: str) ->
 
 
 def fetch_five_real_examples() -> list[dict]:
+    """Select 5 real multilingual triaged emails from PostgreSQL covering every routing path."""
     dsn = (
         f"host=localhost port={os.getenv('POSTGRES_PORT', '5432')} "
         f"dbname={os.getenv('POSTGRES_DB', 'nordic_nest')} "

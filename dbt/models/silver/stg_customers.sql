@@ -1,3 +1,4 @@
+-- Silver staging view: normalizes customer emails/tiers and concatenates full names
 SELECT
     TRIM(customer_id) AS customer_id,
     TRIM(first_name) AS first_name,

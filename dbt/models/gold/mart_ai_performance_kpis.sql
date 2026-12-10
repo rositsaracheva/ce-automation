@@ -1,3 +1,5 @@
+-- Gold live executive KPI snapshot: tracks simulation progress (/450), automation rate,
+-- ground-truth accuracy, GDPR compliance overrides, latency, LLM spend, and hours saved.
 SELECT
     COUNT(*) AS total_emails_processed,
     450 AS total_simulation_target,

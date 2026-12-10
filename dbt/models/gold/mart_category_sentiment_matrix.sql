@@ -1,3 +1,4 @@
+-- Gold mart: Category x Customer Sentiment cross-tab powering the sentiment heatmap
 SELECT
     category,
     sentiment,

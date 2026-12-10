@@ -48,20 +48,26 @@ class DatabricksSqlClient:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        # Cached OAuth2 M2M bearer token and its UNIX expiration timestamp
         self._oauth_token: str | None = None
         self._oauth_expiry: float = 0.0
+        # Lock ensures concurrent async tasks don't trigger duplicate token refreshes
         self._token_lock = asyncio.Lock()
         self._http = httpx.AsyncClient(timeout=120.0)
 
     async def close(self) -> None:
+        """Close the underlying async HTTP connection pool cleanly on shutdown."""
         await self._http.aclose()
 
     async def _get_bearer_token(self) -> str:
-        # Prefer OAuth M2M Service Principal when configured
+        """Return a valid OAuth2 bearer token (M2M Service Principal first, CLI OAuth fallback)."""
+        # Prefer OAuth M2M Service Principal when configured (recommended for production/Docker)
         if self.settings.databricks_client_id and self.settings.databricks_client_secret:
             async with self._token_lock:
+                # Reuse cached token if it has at least 2 minutes of lifetime remaining
                 if self._oauth_token and time.time() < self._oauth_expiry - 120:
                     return self._oauth_token
+                # Exchange Service Principal credentials at Databricks OIDC token endpoint
                 resp = await self._http.post(
                     f"{self.settings.databricks_host}/oidc/v1/token",
                     auth=(self.settings.databricks_client_id, self.settings.databricks_client_secret),
@@ -73,6 +79,7 @@ class DatabricksSqlClient:
                 self._oauth_expiry = time.time() + int(payload.get("expires_in", 3600))
                 return self._oauth_token
 
+        # Fallback: short-lived OAuth2 access token exported via `scripts/refresh_databricks_oauth.sh`
         if self.settings.databricks_token:
             return self.settings.databricks_token
 
@@ -82,13 +89,14 @@ class DatabricksSqlClient:
         )
 
     async def execute_sql(self, statement: str, wait_timeout: str = "50s") -> dict[str, Any]:
-        """Execute a SQL statement on the configured Databricks SQL Warehouse."""
+        """Submit a Spark SQL statement to the Databricks SQL Warehouse and await completion."""
         token = await self._get_bearer_token()
         url = f"{self.settings.databricks_host}/api/2.0/sql/statements"
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         }
+        # `on_wait_timeout: CONTINUE` lets us poll cleanly if a serverless warehouse is cold-starting
         body = {
             "warehouse_id": self.settings.databricks_warehouse_id,
             "catalog": self.settings.databricks_catalog,
@@ -103,7 +111,7 @@ class DatabricksSqlClient:
         stmt_id = data.get("statement_id")
         state = data.get("status", {}).get("state")
 
-        # Poll if warehouse was cold-starting and statement is still PENDING/RUNNING
+        # Poll statement status every 1.5s until Databricks finishes executing it
         deadline = time.time() + 180
         while state in {"PENDING", "RUNNING"} and time.time() < deadline:
             await asyncio.sleep(1.5)
@@ -124,13 +132,15 @@ class DatabricksSqlClient:
         rows: list[dict[str, Any]],
         chunk_size: int = 100,
     ) -> int:
-        """Batch-insert rows into a Databricks Unity Catalog Bronze Delta table."""
+        """Batch-insert rows into a Unity Catalog Bronze Delta table in chunked multi-row INSERTs."""
         if not rows:
             return 0
+        # Backtick-quote three-part Unity Catalog identifier: `catalog`.`schema`.`table`
         fqtn = f"`{self.settings.databricks_catalog}`.`{self.settings.databricks_bronze_schema}`.`{table_name}`"
         col_list = ", ".join(f"`{c}`" for c in columns)
         inserted = 0
 
+        # Split large loads into bounded chunks to keep SQL payload size safe and Delta commits clean
         for i in range(0, len(rows), chunk_size):
             chunk = rows[i : i + chunk_size]
             values_sql = ",\n".join(

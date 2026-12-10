@@ -56,17 +56,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Regex to detect explicit Nordic Nest Home order references (e.g. ORD-2026-00101) inside email text
 ORDER_ID_REGEX = re.compile(r"\bORD-\d{4}-\d{5}\b", re.IGNORECASE)
 
 
 def parse_llm_json(text: str) -> dict[str, Any]:
+    """Parse structured JSON returned by DeepSeek V4 Flash, repairing minor syntax glitches if needed."""
     cleaned = text.strip()
+    # Strip accidental Markdown ```json fences if the model wraps its JSON output
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
+        # Fallback: extract outermost JSON object and repair minor stray quotes/commas
         s, e = cleaned.find("{"), cleaned.rfind("}")
         candidate = cleaned[s : e + 1] if (s != -1 and e > s) else cleaned
         try:
@@ -219,8 +223,10 @@ def apply_routing_policy(
     guardrail_override = False
     guardrail_reason: str | None = None
 
+    # Tier 0 (Compliance Override): GDPR requests MUST ALWAYS be reviewed by a human DPO
     if category in settings.always_manual_categories:
         routing_decision = "MANUAL_REVIEW"
+        # Track when compliance overrode an otherwise automation-eligible confidence score
         if confidence >= settings.confidence_audit_threshold:
             guardrail_override = True
             guardrail_reason = (
@@ -232,16 +238,19 @@ def apply_routing_policy(
         action_status = "ESCALATED_DPO"
         assigned_team = "GDPR_DPO"
         priority = "CRITICAL" if is_urgent else "HIGH"
+    # Tier 1 (>= 95%): Autonomous execution with zero manual review
     elif confidence >= settings.confidence_auto_threshold:
         routing_decision = "AUTO_EXECUTED"
         action_status = "EXECUTED"
         assigned_team = "AI_AUTONOMOUS"
         priority = "HIGH" if is_urgent else "NORMAL"
+    # Tier 2 (85% - 94%): Execute automatically, flagged for post-execution QA spot checks
     elif confidence >= settings.confidence_audit_threshold:
         routing_decision = "AUTO_WITH_AUDIT"
         action_status = "EXECUTED_PENDING_QA"
         assigned_team = "AI_QA_AUDIT"
         priority = "HIGH" if is_urgent else "NORMAL"
+    # Tier 3 (< 85%): Route to specialized human support queues (B2B, VIP, or Tier 2)
     else:
         routing_decision = "MANUAL_REVIEW"
         action_status = "QUEUED_FOR_HUMAN"
@@ -264,8 +273,10 @@ def apply_routing_policy(
 
 
 def persist_to_postgres(dsn: str, record: dict[str, Any], action: dict[str, Any]) -> None:
+    """Atomically store the AI triage result, action log, and (if manual) review queue ticket."""
     with psycopg.connect(dsn) as conn:
         with conn.cursor() as cur:
+            # 1. Upsert full AI triage record (idempotent if Kafka redelivers an email)
             cur.execute(
                 """
                 INSERT INTO email_triage_results (
@@ -298,6 +309,7 @@ def persist_to_postgres(dsn: str, record: dict[str, Any], action: dict[str, Any]
                 record,
             )
 
+            # 2. Record the automated or escalated action in the audit trail
             cur.execute(
                 """
                 INSERT INTO automated_actions (
@@ -314,6 +326,7 @@ def persist_to_postgres(dsn: str, record: dict[str, Any], action: dict[str, Any]
                 ),
             )
 
+            # 3. Enqueue low-confidence or GDPR-overridden emails for human specialists
             if record["routing_decision"] == "MANUAL_REVIEW":
                 queue_reason = (
                     record["guardrail_reason"]
@@ -338,6 +351,7 @@ def persist_to_postgres(dsn: str, record: dict[str, Any], action: dict[str, Any]
 
 
 def mark_synced_in_postgres(dsn: str, email_ids: list[str]) -> None:
+    """Flag rows as synced once Databricks confirms the Bronze Delta micro-batch commit."""
     if not email_ids:
         return
     with psycopg.connect(dsn) as conn:
@@ -396,6 +410,8 @@ class DatabricksMicroBatchFlusher:
 
     def __init__(self, settings: Settings, flush_interval_s: float = 3.5, max_batch: int = 8) -> None:
         self.settings = settings
+        # Flush buffered rows to Databricks either every 3.5s OR once 8 rows accumulate,
+        # balancing near-real-time dashboard updates with healthy Delta Lake file sizes.
         self.flush_interval_s = flush_interval_s
         self.max_batch = max_batch
         self._lock = asyncio.Lock()
@@ -407,6 +423,7 @@ class DatabricksMicroBatchFlusher:
         self.total_synced = 0
 
     def start(self) -> None:
+        """Start the background asyncio timer task that flushes micro-batches periodically."""
         if self._client:
             self._task = asyncio.create_task(self._loop())
             logger.info(
@@ -418,6 +435,7 @@ class DatabricksMicroBatchFlusher:
             logger.warning("Databricks credentials missing — running in PostgreSQL-only mode.")
 
     async def enqueue(self, triage_row: dict[str, Any], action_row: dict[str, Any]) -> None:
+        """Buffer one processed event and trigger an early flush if max_batch is reached."""
         if not self._client:
             return
         should_flush = False
@@ -438,6 +456,7 @@ class DatabricksMicroBatchFlusher:
             await self.flush_now()
 
     async def flush_now(self) -> None:
+        """Atomically drain buffers and INSERT micro-batches into Databricks Bronze Delta tables."""
         if not self._client:
             return
         async with self._lock:
@@ -464,6 +483,7 @@ class DatabricksMicroBatchFlusher:
                 self.total_synced,
             )
         except Exception as exc:
+            # Re-queue failed rows at the front of the buffer so no events are lost on transient errors
             logger.error("Databricks micro-batch flush failed (%d rows re-queued): %s", len(triage_batch), exc)
             async with self._lock:
                 self._triage_buf = triage_batch + self._triage_buf
@@ -479,21 +499,25 @@ class DatabricksMicroBatchFlusher:
 
 
 class AITriageService:
+    """Orchestrates Kafka consumption, PostgreSQL CRM enrichment, DeepSeek V4 inference, and dual sinks."""
+
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        # OpenAI-compatible async client pointed at Inceptron's European DeepSeek V4 Flash endpoint
         self.llm = AsyncOpenAI(
             api_key=settings.inceptron_api_key,
             base_url=settings.inceptron_base_url,
             timeout=90.0,
         )
         self.flusher = DatabricksMicroBatchFlusher(settings)
+        # Semaphore bounds concurrent LLM API calls so traffic bursts stay within rate limits
         self.semaphore = asyncio.Semaphore(settings.triage_max_concurrency)
         self.system_prompt = ""
         self.prod_map: dict[str, dict[str, Any]] = {}
         self.processed_count = 0
 
     async def initialize(self) -> None:
-        # Wait until Postgres products table is populated
+        """Wait for PostgreSQL seeding to finish, then cache the 50-SKU catalog in the system prompt."""
         for attempt in range(1, 60):
             try:
                 catalog_summary, prod_map = await asyncio.to_thread(
@@ -512,18 +536,22 @@ class AITriageService:
     async def process_email(
         self, email: dict[str, Any], dlq_producer: AIOKafkaProducer
     ) -> None:
+        """End-to-end triage handler for a single Kafka email message (with DLQ fallback on error)."""
         async with self.semaphore:
             email_id = email.get("email_id", "UNKNOWN")
             try:
+                # Step 1: Enrich raw email with live PostgreSQL CRM & order line-item lookup
                 crm_ctx = await asyncio.to_thread(lookup_crm_context, self.settings.pg_dsn, email)
                 user_prompt = build_triage_user_prompt(email, crm_ctx)
 
+                # Step 2: Call DeepSeek V4 Flash via Inceptron with up to 3 automatic retries
                 t0 = time.perf_counter()
                 ai: dict[str, Any] | None = None
                 usage = None
                 last_llm_err: Exception | None = None
                 for attempt in range(1, 4):
                     try:
+                        # Low temperature (0.1) + low reasoning_effort keeps JSON accurate and fast
                         resp = await self.llm.chat.completions.create(
                             model=self.settings.inceptron_triage_model,
                             messages=[
@@ -596,6 +624,7 @@ class AITriageService:
                     )
                 )
 
+                # Step 3: Apply deterministic 3-tier confidence routing & GDPR compliance guardrail
                 policy = apply_routing_policy(
                     self.settings, category, confidence, is_urgent, loyalty_tier
                 )
@@ -655,6 +684,7 @@ class AITriageService:
                     "payload_json": json.dumps(action_payload),
                 }
 
+                # Step 4: Persist locally in PostgreSQL and enqueue for Databricks Bronze micro-batching
                 await asyncio.to_thread(persist_to_postgres, self.settings.pg_dsn, record, action)
 
                 # Push to Databricks Bronze micro-batch buffer (exclude verbose full email body to keep Bronze lean)
@@ -675,6 +705,7 @@ class AITriageService:
                     " [GDPR GUARDRAIL]" if policy["guardrail_override"] else "",
                 )
             except Exception as exc:
+                # Route unrecoverable/poison messages to the Kafka Dead Letter Queue for inspection
                 logger.exception("Failed processing %s — publishing to DLQ: %s", email_id, exc)
                 await dlq_producer.send_and_wait(
                     self.settings.kafka_dlq_topic,
@@ -690,11 +721,13 @@ class AITriageService:
                 )
 
     async def run(self) -> None:
+        """Connect to Kafka, spawn bounded async triage tasks per message, and drain cleanly on exit."""
         await self.initialize()
         self.flusher.start()
 
         consumer = None
         dlq_producer = None
+        # Retry Kafka connection while the KRaft broker completes startup inside Docker
         for attempt in range(1, 31):
             try:
                 consumer = AIOKafkaConsumer(

@@ -178,6 +178,7 @@ async def call_llm_json(
 async def generate_products(
     client: AsyncOpenAI, model: str, semaphore: asyncio.Semaphore
 ) -> list[dict[str, Any]]:
+    """Step 1: Generate 50 Scandinavian homeware SKUs with validated prices, margins, and fragility flags."""
     print("Step 1/4 — Generating 50 Nordic Nest Home products via DeepSeek V4 Flash...", flush=True)
     raw = await call_llm_json(
         client, model, build_products_prompt(), semaphore, label="products", max_tokens=10000
@@ -218,6 +219,7 @@ async def generate_products(
 async def generate_customers(
     client: AsyncOpenAI, model: str, semaphore: asyncio.Semaphore, rng: random.Random
 ) -> list[dict[str, Any]]:
+    """Step 2: Generate 800 European customers in 16 async batches, enforcing globally unique emails."""
     print("Step 2/4 — Generating 800 European customers in 16 parallel batches of 50...", flush=True)
     batch_size = 50
     num_batches = 16
@@ -348,6 +350,7 @@ async def generate_orders(
     products: list[dict[str, Any]],
     rng: random.Random,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Step 3: Generate 1,500 seasonal orders across 2026 and recompute exact line/order totals in Python."""
     print("Step 3/4 — Generating 1,500 realistic orders (Jan–Dec 2026) in 30 parallel batches of 50...", flush=True)
     # 30 chronological date windows from 2026-01-01 to 2026-12-10 (~50 orders each, seasonal weights)
     batch_counts = [
@@ -771,6 +774,7 @@ async def generate_emails(
     order_items: list[dict[str, Any]],
     rng: random.Random,
 ) -> list[dict[str, Any]]:
+    """Step 4: Generate 450 chronologically sorted multilingual emails paired with held-out ground truth."""
     print("Step 4/4 — Generating 450 multilingual customer support emails in 30 parallel batches of 15...", flush=True)
     blueprints = build_email_blueprints(customers, products, orders, order_items, rng)
     batch_size = 15
@@ -858,6 +862,7 @@ async def generate_emails(
 
 
 def save_table(name: str, rows: list[dict[str, Any]]) -> None:
+    """Export a generated dataset to both CSV (for SQL/pandas) and JSON (for checkpoints)."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     csv_path = OUTPUT_DIR / f"{name}.csv"
     json_path = OUTPUT_DIR / f"{name}.json"
@@ -872,6 +877,7 @@ def save_table(name: str, rows: list[dict[str, Any]]) -> None:
 
 
 def load_checkpoint(name: str, expected_len: int) -> list[dict[str, Any]] | None:
+    """Reuse an already-complete JSON checkpoint on disk unless FORCE_REGENERATE=true."""
     path = OUTPUT_DIR / f"{name}.json"
     if path.exists() and os.getenv("FORCE_REGENERATE", "false").lower() != "true":
         data = json.loads(path.read_text(encoding="utf-8"))
