@@ -175,6 +175,22 @@
    */
   const KB = [
     {
+      id: "non_technical_guide",
+      phrases: [
+        "not a programmer", "non technical", "explain simply", "simple terms", "for beginners",
+        "no soy programador", "no entiendo nada", "explica sencillo", "para principiantes",
+        "kein programmierer", "einfach erklaren", "fur anfanger",
+        "pas programmeur", "explique simplement", "pour debutants",
+      ],
+      words: ["beginner", "beginners", "principiante", "anfanger", "debutant", "simply", "sencillo", "einfach", "simplement"],
+      answers: {
+        en: "No technical background needed! Think of this page as a smart post office for an online home decor shop called **Nordic Nest Home**. Every time a customer sends an email in English, Spanish, French, German, or Swedish, an automated assistant reads it, checks the store's customer list to see what they bought, writes a polite answer in the customer's own language, and decides if it is safe to send automatically. If the email is confusing, angry, or asks to delete personal data under European privacy law, the system stops and hands it to a human.",
+        es: "No hace falta saber programación. Imagina esta página como una oficina de correos inteligente para una tienda online de decoración llamada **Nordic Nest Home**. Cada vez que un cliente escribe un email en inglés, español, francés, alemán o sueco, un asistente automático lo lee, mira en la lista de la tienda qué compró, redacta una respuesta amable en el idioma del cliente y decide si es seguro responder solo. Si el email es confuso o pide borrar datos personales por ley de privacidad, el sistema frena y se lo pasa a una persona.",
+        de: "Du brauchst keinerlei Programmierkenntnisse! Stell dir diese Seite wie eine intelligente Poststelle für einen Online-Wohnshop namens **Nordic Nest Home** vor. Schreibt ein Kunde auf Englisch, Spanisch, Französisch, Deutsch oder Schwedisch, liest ein KI-Assistent die Nachricht, schaut in der Kundenliste nach der Bestellung, schreibt eine höfliche Antwort in derselben Sprache und prüft, ob man sie sicher automatisch senden darf. Bei unklaren Fällen oder Datenschutz-Anfragen stoppt das System und übergibt an einen Menschen.",
+        fr: "Aucune connaissance en programmation n'est nécessaire ! Imaginez cette page comme un bureau de poste intelligent pour une boutique déco appelée **Nordic Nest Home**. À chaque email client en anglais, espagnol, français, allemand ou suédois, un assistant automatique le lit, vérifie la commande du client, rédige une réponse polie dans sa langue et décide si l'envoi automatique est sûr. Si le message est flou ou concerne la suppression de données personnelles, le système s'arrête et le confie à un humain.",
+      },
+    },
+    {
       id: "triage_worker",
       phrases: [
         "async ai triage worker", "ai triage worker", "triage worker", "triage engine",
