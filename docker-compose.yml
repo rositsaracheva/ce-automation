@@ -1,0 +1,158 @@
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Operational E-Commerce & AI Audit Database (PostgreSQL 16)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: nordic-nest-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nordic_nest}
+      POSTGRES_USER: ${POSTGRES_USER:-nordic_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nordic_nest_local_2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nordic_admin} -d ${POSTGRES_DB:-nordic_nest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # ---------------------------------------------------------------------------
+  # 2. Apache Kafka 3.8 (KRaft mode — no Zookeeper required)
+  # ---------------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: nordic-nest-kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 8s
+      timeout: 10s
+      retries: 15
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # 3. Kafka UI (Browser observability at http://localhost:8080)
+  # ---------------------------------------------------------------------------
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: nordic-nest-kafka-ui
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "${KAFKA_UI_PORT:-8085}:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: nordic-nest-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+
+  # ---------------------------------------------------------------------------
+  # 4. One-shot Database Seeder (loads synthetic CSVs into Postgres + Databricks Bronze)
+  # ---------------------------------------------------------------------------
+  seeder:
+    build:
+      context: .
+      dockerfile: services/data_generator/Dockerfile
+    container_name: nordic-nest-seeder
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      DATA_DIR: /app/data/generated
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      RESET_SIMULATION: ${RESET_SIMULATION:-false}
+      SKIP_DATABRICKS_SEED: ${SKIP_DATABRICKS_SEED:-false}
+    volumes:
+      - ./data/generated:/app/data/generated:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # 5. Real-Time AI Triage Worker (Kafka -> Postgres CRM -> Inceptron DeepSeek V4 -> Postgres + Databricks Bronze)
+  # ---------------------------------------------------------------------------
+  ai-triage-worker:
+    build:
+      context: .
+      dockerfile: services/ai_triage_worker/Dockerfile
+    container_name: nordic-nest-ai-worker
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      seeder:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # 6. Chronological Email Simulator (sends 1-10 emails every 5s until all 450 complete)
+  # ---------------------------------------------------------------------------
+  email-simulator:
+    build:
+      context: .
+      dockerfile: services/email_simulator/Dockerfile
+    container_name: nordic-nest-email-simulator
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SIMULATOR_RESET: ${SIMULATOR_RESET:-false}
+      SIMULATOR_STARTUP_DELAY_SECONDS: ${SIMULATOR_STARTUP_DELAY_SECONDS:-6}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      seeder:
+        condition: service_completed_successfully
+      ai-triage-worker:
+        condition: service_started
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # 7. dbt-databricks Transformation & Data Quality Runner (on-demand profile)
+  # ---------------------------------------------------------------------------
+  dbt:
+    build:
+      context: ./dbt
+      dockerfile: Dockerfile
+    container_name: nordic-nest-dbt
+    profiles: ["dbt"]
+    env_file:
+      - .env
+    environment:
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+    volumes:
+      - ./dbt:/usr/app/dbt
+    working_dir: /usr/app/dbt
+
+volumes:
+  pgdata:

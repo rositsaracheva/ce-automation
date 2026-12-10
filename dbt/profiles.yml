@@ -1,0 +1,24 @@
+nordic_nest_databricks:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    # Default local/CLI OAuth token target (fresh short-lived token from `databricks auth token`)
+    dev:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+      schema: "{{ env_var('DATABRICKS_SILVER_SCHEMA', 'nordic_nest_silver') }}"
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('http://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4
+
+    # Production CI/CD & Docker target using OAuth M2M Service Principal
+    oauth_m2m:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+      schema: "{{ env_var('DATABRICKS_SILVER_SCHEMA', 'nordic_nest_silver') }}"
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') | replace('http://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      auth_type: oauth
+      client_id: "{{ env_var('DATABRICKS_CLIENT_ID') }}"
+      client_secret: "{{ env_var('DATABRICKS_CLIENT_SECRET') }}"
+      threads: 4

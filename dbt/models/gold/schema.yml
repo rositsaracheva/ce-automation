@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_ai_support_events
+    description: "Wide live fact view powering the Nordic Nest Home Databricks AI/BI Dashboard."
+    columns:
+      - name: email_id
+        tests: [unique, not_null]
+      - name: routing_decision
+        tests: [not_null]
+
+  - name: mart_ai_performance_kpis
+    description: "Single-row live executive KPI snapshot of AI triage automation, quality, latency, and ROI."
+
+  - name: mart_category_sentiment_matrix
+    description: "Category by sentiment cross-tab for heatmap and automation-rate breakdown."
+
+  - name: mart_product_issue_hotspots
+    description: "Nordic Nest Home products generating the highest volume of customer support & damage tickets."
+
+  - name: mart_language_routing_summary
+    description: "Multilingual AI performance breakdown across EN, ES, FR, DE, and SV."
+
+  - name: mart_manual_review_backlog
+    description: "Prioritized human escalation & GDPR DPO review queue."

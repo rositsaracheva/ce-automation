@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: nordic_nest_bronze
+    description: "Raw Delta tables in Unity Catalog seeded from PostgreSQL and streamed in real time from Kafka."
+    catalog: "{{ env_var('DATABRICKS_CATALOG', 'workspace') }}"
+    schema: "{{ env_var('DATABRICKS_BRONZE_SCHEMA', 'nordic_nest_bronze') }}"
+    tables:
+      - name: bronze_products
+        description: "50 Nordic Nest Home Scandinavian homeware SKUs across 8 categories."
+      - name: bronze_customers
+        description: "800 synthetic European customers."
+      - name: bronze_orders
+        description: "1,500 e-commerce orders placed between 2026-01-01 and 2026-12-10."
+      - name: bronze_order_items
+        description: "Line items linking orders to products."
+      - name: bronze_support_emails_ground_truth
+        description: "Simulation ground-truth metadata used strictly for offline/live AI accuracy benchmarking."
+      - name: bronze_email_triage_events
+        description: "Real-time AI triage decisions streamed from the Kafka worker (DeepSeek V4 Flash via Inceptron)."
+      - name: bronze_automated_actions
+        description: "Audit log of automated actions and escalations triggered by the AI triage worker."

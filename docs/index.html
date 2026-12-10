@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nordic Nest Home — Real-Time AI Support Automation | Rositsa Racheva Kaloyanova</title>
+  <meta name="description" content="End-to-end real-time AI customer support automation pipeline built with Apache Kafka, DeepSeek V4 Flash, PostgreSQL, Docker, dbt, and Databricks Unity Catalog by Rositsa Racheva Kaloyanova." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --bg-alt: #EFECE4;
+      --surface: #FFFFFF;
+      --surface-warm: #FCFBF8;
+      --border: #E5E0D6;
+      --border-strong: #D2CBC0;
+      --ink: #171D23;
+      --ink-muted: #52606D;
+      --ink-subtle: #7B8794;
+
+      /* Semantic Data Palette (CB-safe Okabe-Ito inspired) */
+      --teal: #0D8A6A;
+      --teal-soft: #E6F5F0;
+      --amber: #C97D00;
+      --amber-soft: #FDF3DF;
+      --coral: #C84B31;
+      --coral-soft: #FCECE8;
+      --fjord: #0B6396;
+      --fjord-soft: #E7F2F8;
+      --plum: #7C4D8B;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 1px 2px rgba(23, 29, 35, 0.04), 0 4px 14px rgba(23, 29, 35, 0.03);
+      --shadow-md: 0 6px 24px rgba(23, 29, 35, 0.06), 0 1px 3px rgba(23, 29, 35, 0.04);
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle linen grain background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(23, 29, 35, 0.025) 1px, transparent 0);
+      background-size: 24px 24px;
+      z-index: -1;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Sticky Navigation */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 245, 240, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff !important;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .nav-cta:hover { transform: translateY(-1px); background: #26313B; }
+
+    /* Hero Section */
+    .hero {
+      padding: 72px 0 44px;
+      position: relative;
+    }
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .pill.live {
+      background: var(--teal-soft);
+      border-color: rgba(13, 138, 106, 0.25);
+      color: var(--teal);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 0 0 rgba(13, 138, 106, 0.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(13, 138, 106, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(13, 138, 106, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(13, 138, 106, 0); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+      font-weight: 400;
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      max-width: 900px;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--fjord);
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--ink-muted);
+      max-width: 740px;
+      margin-bottom: 28px;
+    }
+    .author-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 34px;
+    }
+    .author-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--fjord), var(--teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .author-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .author-role {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #26313B; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface-warm);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: var(--bg-alt); transform: translateY(-1px); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--fjord));
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .kpi-foot {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* Section Header */
+    section { padding: 62px 0; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fjord);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .section-desc {
+      max-width: 600px;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Card Surface */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Interactive Architecture Pipeline */
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .pipe-node {
+      text-align: left;
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      font-family: inherit;
+    }
+    .pipe-node:hover {
+      border-color: var(--fjord);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .pipe-node.active {
+      background: var(--surface);
+      border-color: var(--fjord);
+      box-shadow: 0 0 0 3px rgba(11, 99, 150, 0.12);
+    }
+    .pipe-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-alt);
+      color: var(--ink-muted);
+    }
+    .pipe-node.active .pipe-num {
+      background: var(--fjord);
+      color: #fff;
+    }
+    .pipe-layer {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+    }
+    .pipe-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .pipe-tech {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .inspector {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      padding: 24px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .inspector h3 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .inspector p { color: var(--ink-muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .code-box {
+      background: #171D23;
+      color: #E6EDF3;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .code-box .cm { color: #8B949E; }
+    .code-box .kw { color: #79C0FF; }
+    .code-box .st { color: #A5D6FF; }
+    .code-box .ok { color: #56D364; }
+
+    /* Interactive Live Email Walkthrough Simulator */
+    .sim-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .sim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sim-pill:hover { border-color: var(--ink); }
+    .sim-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .sim-pill .lang-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-alt);
+      color: var(--ink);
+    }
+    .sim-pill.active .lang-badge {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+
+    .sim-stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .sim-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .sim-panel.flash {
+      animation: panelPop 0.36s ease;
+    }
+    @keyframes panelPop {
+      0% { opacity: 0.45; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-step {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fjord);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge-auto { background: var(--teal-soft); color: var(--teal); }
+    .badge-audit { background: var(--amber-soft); color: var(--amber); }
+    .badge-manual { background: var(--coral-soft); color: var(--coral); }
+    .badge-fjord { background: var(--fjord-soft); color: var(--fjord); }
+
+    .email-preview {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.87rem;
+    }
+    .email-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+    .email-subj {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+    }
+    .email-body {
+      color: var(--ink-muted);
+      white-space: pre-line;
+      font-size: 0.86rem;
+    }
+
+    /* Confidence Meter */
+    .gauge-wrap {
+      padding: 14px 16px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .gauge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .gauge-score {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .gauge-bar {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: #EAE5DC;
+      overflow: visible;
+    }
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(.22,1,.36,1), background 0.3s ease;
+    }
+    .gauge-tick {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--ink);
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-subtle);
+      margin-top: 8px;
+    }
+    .guardrail-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--coral-soft);
+      border: 1px solid rgba(200, 75, 49, 0.35);
+      color: #8F2C18;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .guardrail-banner.show { display: block; }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kv-item {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+    .kv-k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .kv-v {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .reply-box {
+      background: var(--teal-soft);
+      border: 1px solid rgba(13, 138, 106, 0.25);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: #0F3B2E;
+      white-space: pre-line;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    /* Analytics Charts Grid */
+    .charts-2col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .charts-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .chart-sub {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Horizontal Stacked Bars */
+    .hbar-list { display: flex; flex-direction: column; gap: 10px; }
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 142px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+    .hbar-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hbar-track {
+      height: 18px;
+      background: var(--bg-alt);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+    }
+    .hbar-seg {
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+    .hbar-total {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: right;
+      color: var(--ink-muted);
+    }
+
+    /* Language Cards */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .lang-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .lang-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .lang-name { font-weight: 700; font-size: 0.96rem; }
+    .lang-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-alt);
+      color: var(--ink-muted);
+    }
+    .lang-stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .lang-stat-row:last-child { border-bottom: none; }
+    .lang-stat-row strong { font-family: var(--font-mono); }
+
+    /* Heatmap Table */
+    .heatmap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-size: 0.76rem;
+    }
+    .heatmap-table th {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .heatmap-table th:first-child { text-align: left; }
+    .heatmap-table td.hm-cat {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink);
+      padding-right: 8px;
+      white-space: nowrap;
+    }
+    .heatmap-table td.hm-cell {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 6px;
+    }
+
+    /* Product Hotspots Table */
+    .hotspot-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .hotspot-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hotspot-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--bg-alt);
+    }
+    .fragile-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-weight: 600;
+    }
+
+    /* Medallion Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--fjord);
+      border-color: var(--fjord);
+      color: #fff;
+    }
+
+    /* Engineering Trade-offs Grid */
+    .tradeoff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .tradeoff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tradeoff-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--fjord);
+      margin-bottom: 8px;
+    }
+    .tradeoff-card h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .tradeoff-card p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 44px 0 56px;
+      margin-top: 30px;
+      background: var(--surface-warm);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .footer-title {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+    .footer-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      max-width: 580px;
+    }
+
+    /* Tooltip */
+    .svg-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 100;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .pipeline-track { grid-template-columns: repeat(2, 1fr); }
+      .inspector, .sim-stage-grid, .charts-2col, .charts-equal { grid-template-columns: 1fr; }
+      .lang-grid { grid-template-columns: repeat(2, 1fr); }
+      .tradeoff-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .pipeline-track, .lang-grid, .tradeoff-grid { grid-template-columns: 1fr; }
+      .hbar-row { grid-template-columns: 112px 1fr 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="tooltip" class="svg-tooltip"></div>
+
+  <!-- Sticky Top Navigation -->
+  <nav class="topnav">
+    <div class="container topnav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">N</span>
+        <span>Nordic Nest Home · AI Pipeline</span>
+      </a>
+      <div class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#simulator">Live Walkthrough</a>
+        <a href="#analytics">Databricks Results</a>
+        <a href="#governance">Medallion &amp; dbt</a>
+        <a href="#decisions">Design Decisions</a>
+      </div>
+      <a class="nav-cta" href="https://github.com/rositsaracheva/ce-automation" target="_blank" rel="noopener">
+        View on GitHub ↗
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow-row">
+        <span class="pill live"><span class="pulse-dot"></span> Verified 450/450 Live Lakehouse Run</span>
+        <span class="pill">Apache Kafka · DeepSeek V4 Flash · dbt · Databricks Unity Catalog</span>
+      </div>
+
+      <h1>Real-Time <em>AI Customer Support</em> Automation on a Modern Lakehouse</h1>
+      <p class="hero-sub">
+        An end-to-end containerized Data &amp; AI Engineering simulation for <strong>Nordic Nest Home</strong> — a fictional Scandinavian homeware brand. Multilingual emails stream through Kafka, are triaged in real time with CRM-grounded LLM inference and a strict EU GDPR compliance guardrail, and power live dbt Medallion views in Databricks.
+      </p>
+
+      <div class="author-bar">
+        <div class="author-left">
+          <div class="avatar">RK</div>
+          <div>
+            <div class="author-name">Built by Rositsa Racheva Kaloyanova</div>
+            <div class="author-role">Data Engineering &amp; Applied AI Portfolio Project · 100% Synthetic Data · Reproducible in Docker</div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#simulator">Interactive Email Demo ↓</a>
+          <a class="btn btn-secondary" href="https://github.com/rositsaracheva/ce-automation" target="_blank" rel="noopener">GitHub Repository ↗</a>
+        </div>
+      </div>
+
+      <!-- 6 Executive KPIs populated dynamically from real Databricks Gold run -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+  </header>
+
+  <!-- Section 1: Interactive Architecture Blueprint -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 · System Architecture</div>
+          <h2 class="section-title">Click any stage to inspect the engineering stack</h2>
+        </div>
+        <p class="section-desc">
+          Eight modular stages bridging local Docker streaming infrastructure (PostgreSQL + Apache Kafka KRaft) with Databricks Unity Catalog, dbt live SQL views, and Lakeview AI/BI observability.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="pipeline-track" id="pipeline-track"></div>
+        <div class="inspector" id="pipeline-inspector"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Live Email Walkthrough -->
+  <section id="simulator">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">02 · Interactive Pipeline Walkthrough</div>
+          <h2 class="section-title">Step real multilingual emails through the AI engine</h2>
+        </div>
+        <p class="section-desc">
+          Select any of the 5 authentic records captured from our live 450-email Databricks run to see the exact CRM lookup, DeepSeek V4 Flash confidence calibration, GDPR guardrail check, and native-language reply.
+        </p>
+      </div>
+
+      <div class="sim-selector" id="sim-selector"></div>
+
+      <div class="sim-stage-grid">
+        <!-- Left column: Raw Kafka Event + CRM Context -->
+        <div class="sim-panel" id="panel-input">
+          <div class="panel-header">
+            <span class="panel-step">Stage A · Raw Kafka Message &amp; CRM Lookup</span>
+            <span class="status-badge badge-fjord" id="sim-email-id">—</span>
+          </div>
+          <div class="email-preview">
+            <div class="email-meta" id="sim-meta"></div>
+            <div class="email-subj" id="sim-subject"></div>
+            <div class="email-body" id="sim-body"></div>
+          </div>
+          <div class="kv-grid" id="sim-crm-grid"></div>
+        </div>
+
+        <!-- Right column: AI Triage, Confidence Gauge, Policy & Reply -->
+        <div class="sim-panel" id="panel-output">
+          <div class="panel-header">
+            <span class="panel-step">Stage B · DeepSeek V4 Flash + Routing Policy</span>
+            <span class="status-badge" id="sim-routing-badge">—</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <div class="gauge-top">
+              <span style="font-size:0.78rem; font-weight:600; color:var(--ink-muted);">CALIBRATED AI CONFIDENCE SCORE</span>
+              <span class="gauge-score" id="sim-conf-score">—</span>
+            </div>
+            <div class="gauge-bar">
+              <div class="gauge-fill" id="sim-gauge-fill" style="width:0%"></div>
+              <div class="gauge-tick" style="left:85%" title="85% Audit Threshold"></div>
+              <div class="gauge-tick" style="left:95%" title="95% Full Auto Threshold"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>0%</span>
+              <span>Manual &lt;85%</span>
+              <span>85% · Audit</span>
+              <span>95% · Full Auto</span>
+            </div>
+          </div>
+
+          <div class="guardrail-banner" id="sim-guardrail"></div>
+
+          <div class="kv-grid" id="sim-ai-grid"></div>
+
+          <div>
+            <div class="kv-k" style="margin-bottom:6px;">AI Recommended Reply (Generated in Customer's Native Language)</div>
+            <div class="reply-box" id="sim-reply"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Real Databricks Gold Analytics Showcase -->
+  <section id="analytics">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">03 · Real Databricks Gold Telemetry</div>
+          <h2 class="section-title">Observed performance across all 450 emails</h2>
+        </div>
+        <p class="section-desc">
+          Every chart below is hydrated directly from the final <code>workspace.nordic_nest_gold</code> Unity Catalog views generated during the live end-to-end simulation — including accuracy benchmarked against held-out ground truth.
+        </p>
+      </div>
+
+      <!-- Language Cards -->
+      <div class="lang-grid" id="lang-grid"></div>
+
+      <!-- Confidence Histogram + Category Stacked Bars -->
+      <div class="charts-2col">
+        <div class="card">
+          <div class="chart-title">AI Confidence Calibration &amp; Threshold Boundaries</div>
+          <div class="chart-sub">Notice the coral bars in the 95–100% bin: high-confidence EU GDPR requests safely intercepted by the compliance guardrail.</div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--teal)"></i>AUTO_EXECUTED (≥95%)</span>
+            <span><i class="swatch" style="background:var(--amber)"></i>AUTO_WITH_AUDIT (85–94%)</span>
+            <span><i class="swatch" style="background:var(--coral)"></i>MANUAL_REVIEW (&lt;85% or GDPR)</span>
+          </div>
+          <div id="hist-container"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-title">Support Categories × Routing Decision</div>
+          <div class="chart-sub">Volume and automation outcome across all 10 e-commerce support categories.</div>
+          <div class="hbar-list" id="cat-bars"></div>
+        </div>
+      </div>
+
+      <!-- Heatmap + Product Issue Hotspots -->
+      <div class="charts-equal">
+        <div class="card">
+          <div class="chart-title">Category × Customer Sentiment Matrix</div>
+          <div class="chart-sub">Color intensity reflects ticket volume across sentiment polarity levels.</div>
+          <div style="overflow-x:auto;" id="heatmap-container"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-title">Top Nordic Nest Home Product Issue Hotspots</div>
+          <div class="chart-sub">SKUs linked to the most support tickets via dbt array explosion and catalog joins.</div>
+          <div style="overflow-x:auto;" id="hotspots-container"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Medallion & dbt Governance Explorer -->
+  <section id="governance">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">04 · Lakehouse Medallion &amp; dbt Governance</div>
+          <h2 class="section-title">Zero-lag SQL views &amp; automated compliance testing</h2>
+        </div>
+        <p class="section-desc">
+          Instead of brittle cron jobs, <code>dbt-databricks</code> manages live SQL views over real-time Bronze Delta tables and enforces 21 automated schema &amp; compliance assertions.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="tabs" id="code-tabs"></div>
+        <div class="code-box" id="code-viewer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Senior Engineering Trade-offs -->
+  <section id="decisions">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">05 · Engineering Decisions</div>
+          <h2 class="section-title">Why this architecture was designed this way</h2>
+        </div>
+        <p class="section-desc">
+          Key architectural choices prioritized for observability, governance, low cost, and single-command demo reproducibility.
+        </p>
+      </div>
+
+      <div class="tradeoff-grid">
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 01</div>
+          <h4>Micro-Batching to Delta Bronze</h4>
+          <p>Flushing triaged events every ~3.5s (or 8 rows) instead of 1-by-1 prevents Delta Lake small-file fragmentation while maintaining near-real-time dashboard freshness.</p>
+        </div>
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 02</div>
+          <h4>Live dbt SQL Views for Silver &amp; Gold</h4>
+          <p>Materializing Silver deduplication (<code>ROW_NUMBER()</code>) and Gold marts as live Databricks SQL views eliminates transformation lag — new Kafka rows appear on the dashboard immediately.</p>
+        </div>
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 03</div>
+          <h4>Deterministic GDPR Guardrail + dbt Test</h4>
+          <p>LLMs should never own legal compliance alone. A deterministic policy layer overrides high-confidence GDPR classifications, and a singular dbt test continuously asserts zero violations.</p>
+        </div>
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 04</div>
+          <h4>Held-Out Ground Truth Evaluation</h4>
+          <p>Synthetic ground-truth labels stay out of Kafka payloads completely and are joined only in Databricks Silver, enabling unbiased real-time accuracy &amp; confidence-calibration tracking.</p>
+        </div>
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 05</div>
+          <h4>OAuth2-First Credential Hygiene</h4>
+          <p>Zero hardcoded secrets or long-lived PATs: <code>dbt/profiles.yml</code> supports OAuth M2M Service Principals and short-lived CLI OAuth2 tokens via environment variables.</p>
+        </div>
+        <div class="tradeoff-card">
+          <div class="tradeoff-num">DECISION 06</div>
+          <h4>One-Command Replayable Demos</h4>
+          <p><code>./scripts/replay_simulation.sh</code> (<code>make replay</code>) resets Kafka topics, PostgreSQL state, and Databricks live Bronze tables without regenerating the dataset — ready for live interviews.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-title">Built by Rositsa Racheva Kaloyanova</div>
+        <p class="footer-note">
+          Nordic Nest Home is a fictional Scandinavian homeware brand created solely as a hands-on Data &amp; AI Engineering portfolio project. All customer records, orders, and emails are 100% synthetic.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/rositsaracheva/ce-automation" target="_blank" rel="noopener">GitHub Repository ↗</a>
+        <a class="btn btn-secondary" href="#architecture">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="showcase-data.js"></script>
+  <script>
+    (function () {
+      const D = window.NORDIC_NEST_DATA;
+      if (!D) {
+        document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">Missing showcase-data.js</p>';
+        return;
+      }
+
+      const tooltip = document.getElementById('tooltip');
+      function showTip(e, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + 'px';
+        tooltip.style.top = (e.clientY - 36) + 'px';
+        tooltip.style.opacity = 1;
+      }
+      function hideTip() { tooltip.style.opacity = 0; }
+
+      /* 1. Executive KPI Strip */
+      const k = D.kpis;
+      const kpis = [
+        { label: 'Emails Triaged', value: `${k.total_emails_processed} / 450`, foot: 'Chronological Jan–Dec 2026', accent: 'var(--fjord)' },
+        { label: 'AI Automation Rate', value: `${(k.automation_rate * 100).toFixed(1)}%`, foot: `${k.total_full_auto} Full Auto · ${k.total_auto_with_audit} Audit`, accent: 'var(--teal)' },
+        { label: 'Category Accuracy', value: `${(k.category_accuracy_rate * 100).toFixed(1)}%`, foot: `CRM Match: ${(k.customer_id_accuracy_rate * 100).toFixed(1)}%`, accent: 'var(--teal)' },
+        { label: 'GDPR Overrides', value: `${k.total_gdpr_guardrail_overrides} / ${k.total_gdpr_guardrail_overrides}`, foot: '0% auto-executed (dbt verified)', accent: 'var(--coral)' },
+        { label: 'Mean Confidence', value: `${Number(k.avg_confidence_score).toFixed(1)}%`, foot: `Avg Latency: ${(k.avg_llm_latency_ms / 1000).toFixed(1)}s`, accent: 'var(--amber)' },
+        { label: 'Unit Economics', value: `$${Number(k.total_estimated_cost_usd).toFixed(2)}`, foot: `${Number(k.total_agent_hours_saved).toFixed(1)} agent hrs saved`, accent: 'var(--plum)' },
+      ];
+      document.getElementById('kpi-grid').innerHTML = kpis.map(item => `
+        <div class="kpi-card" style="--accent:${item.accent}">
+          <div class="kpi-label">${item.label}</div>
+          <div class="kpi-value">${item.value}</div>
+          <div class="kpi-foot">${item.foot}</div>
+        </div>
+      `).join('');
+
+      /* 2. Interactive Architecture Nodes */
+      const NODES = [
+        {
+          step: '01', layer: 'Synthetic Seed', title: 'DeepSeek V4 Flash Generator', tech: 'Inceptron EU API · Async Python',
+          desc: 'Generates 50 Scandinavian homeware products, 800 European customers, 1,500 multi-item orders, and 450 multilingual support emails in parallel structured JSON batches with referential integrity validation.',
+          tags: ['deepseek-ai/DeepSeek-V4.1-Flash-1017', 'reasoning_effort="none"', 'Checkpointed Batches'],
+          code: `<span class="cm"># services/data_generator/generate_dataset.py</span>
+<span class="kw">resp</span> = <span class="kw">await</span> client.chat.completions.create(
+    model=<span class="st">"deepseek-ai/DeepSeek-V4.1-Flash-1017"</span>,
+    reasoning_effort=<span class="st">"none"</span>,
+    response_format={<span class="st">"type"</span>: <span class="st">"json_object"</span>},
+)
+<span class="cm"># Output: 50 products, 800 customers,</span>
+<span class="cm"># 1,500 orders (3,265 items), 450 emails</span>`
+        },
+        {
+          step: '02', layer: 'Operational DB', title: 'PostgreSQL 16 CRM', tech: 'Docker · Indexed Operational Tables',
+          desc: 'Holds Nordic Nest Home’s live e-commerce catalog, customer profiles, order history, chronological seed inbox, and real-time AI audit & manual review queue tables.',
+          tags: ['PostgreSQL 16 Alpine', 'Email Index', 'Foreign Keys'],
+          code: `<span class="cm">-- postgres/init.sql</span>
+<span class="kw">CREATE INDEX</span> idx_customers_email_lower
+  <span class="kw">ON</span> customers (<span class="kw">LOWER</span>(email));
+
+<span class="kw">CREATE TABLE</span> manual_review_queue (
+  review_id     <span class="kw">SERIAL PRIMARY KEY</span>,
+  email_id      <span class="kw">VARCHAR</span>(30) <span class="kw">UNIQUE</span>,
+  assigned_team <span class="kw">VARCHAR</span>(40) <span class="kw">NOT NULL</span>
+);`
+        },
+        {
+          step: '03', layer: 'Event Producer', title: 'Chronological Email Simulator', tech: 'Python · aiokafka Producer',
+          desc: 'Reads the 450 synthetic emails in strict chronological order (Jan 1 – Dec 10, 2026) and publishes random bursts of 1–10 emails every 5 seconds to Kafka. Ground truth is strictly excluded.',
+          tags: ['1–10 emails / 5s', 'Zero Ground Truth Leak', 'acks=all'],
+          code: `<span class="cm"># services/email_simulator/simulator.py</span>
+batch_size = rng.randint(1, 10)
+<span class="kw">for</span> row <span class="kw">in</span> chunk:
+    <span class="kw">await</span> producer.send_and_wait(
+        <span class="st">"nordic_nest.support.emails.raw"</span>,
+        key=row[<span class="st">"email_id"</span>],
+        value=raw_email_payload,
+    )
+<span class="kw">await</span> asyncio.sleep(5.0)`
+        },
+        {
+          step: '04', layer: 'Streaming Bus', title: 'Apache Kafka (KRaft)', tech: '3 Partitions + DLQ + Kafka UI',
+          desc: 'Runs modern Zookeeper-free KRaft broker inside Docker with 3 partitions for concurrent consumer scaling, a Dead Letter Queue topic for fault tolerance, and Kafka UI on port 8085.',
+          tags: ['apache/kafka:3.8.1', 'KRaft Mode', 'Dead Letter Queue'],
+          code: `<span class="cm"># docker-compose.yml (Kafka KRaft)</span>
+KAFKA_PROCESS_ROLES: <span class="st">broker,controller</span>
+KAFKA_NUM_PARTITIONS: <span class="st">3</span>
+<span class="cm"># Topics:</span>
+<span class="ok">• nordic_nest.support.emails.raw</span>
+<span class="ok">• nordic_nest.support.emails.dlq</span>`
+        },
+        {
+          step: '05', layer: 'AI Inference', title: 'Async AI Triage Worker', tech: 'CRM Lookup + DeepSeek V4 Flash',
+          desc: 'Consumes Kafka events concurrently, queries PostgreSQL for exact customer & order line items, caches the 50-SKU catalog for prefix caching, and invokes DeepSeek V4 Flash with low-effort reasoning for calibrated JSON triage.',
+          tags: ['5x Async Concurrency', 'Multilingual EN/ES/FR/DE/SV', '3x Retry + JSON Repair'],
+          code: `<span class="cm"># services/ai_triage_worker/worker.py</span>
+crm_ctx = lookup_crm_context(pg_dsn, email)
+resp = <span class="kw">await</span> llm.chat.completions.create(
+    model=<span class="st">"deepseek-ai/DeepSeek-V4.1-Flash-1017"</span>,
+    temperature=0.1,
+    reasoning_effort=<span class="st">"low"</span>,
+    response_format={<span class="st">"type"</span>: <span class="st">"json_object"</span>},
+)`
+        },
+        {
+          step: '06', layer: 'Governance', title: '3-Tier & GDPR Policy Engine', tech: 'Deterministic Python Guardrail',
+          desc: 'Enforces business & legal safety deterministically: ≥95% executes autonomously, 85–94% executes with QA audit, and <85% or any GDPR request always routes to human review / Data Protection Officer.',
+          tags: ['>=95% AUTO_EXECUTED', '85-94% AUTO_WITH_AUDIT', 'GDPR -> DPO Override'],
+          code: `<span class="cm"># Deterministic Compliance Override</span>
+<span class="kw">if</span> category == <span class="st">"GDPR_REQUEST"</span>:
+    routing_decision = <span class="st">"MANUAL_REVIEW"</span>
+    guardrail_override = (confidence >= 85.0)
+    assigned_team = <span class="st">"GDPR_DPO"</span>
+<span class="kw">elif</span> confidence >= 95.0:
+    routing_decision = <span class="st">"AUTO_EXECUTED"</span>`
+        },
+        {
+          step: '07', layer: 'Lakehouse Ingest', title: 'Databricks Bronze Delta', tech: 'Async Micro-Batch SQL API',
+          desc: 'Streams triaged events and automated action audit records every ~3.5 seconds via the Databricks SQL Statement Execution REST API (OAuth2 M2M or CLI OAuth2) into Unity Catalog Bronze Delta tables.',
+          tags: ['Unity Catalog', 'Delta Lake', 'OAuth2 Auth'],
+          code: `<span class="cm"># services/common/databricks_sink.py</span>
+<span class="kw">await</span> client.insert_rows(
+    <span class="st">"bronze_email_triage_events"</span>,
+    columns, micro_batch_rows
+)
+<span class="ok">-> Synced micro-batch to Databricks Bronze</span>`
+        },
+        {
+          step: '08', layer: 'Analytics & BI', title: 'dbt Medallion & Lakeview', tech: '13 Live Views · 21 Tests · AI/BI',
+          desc: 'dbt-databricks builds zero-lag Silver deduplication views and Gold executive marts, validates 21 quality & GDPR assertions, and feeds a published 2-page Databricks AI/BI Dashboard.',
+          tags: ['dbt-databricks', '34/34 PASS', 'Databricks AI/BI v3'],
+          code: `<span class="cm"># Live dbt build output</span>
+16:23:26 PASS unique_fct_ai_support_events_email_id
+16:23:26 <span class="ok">PASS assert_gdpr_never_auto_executed</span>
+16:23:29 <span class="ok">Done. PASS=34 WARN=0 ERROR=0 TOTAL=34</span>`
+        }
+      ];
+
+      let activeNodeIdx = 4;
+      const trackEl = document.getElementById('pipeline-track');
+      const inspEl = document.getElementById('pipeline-inspector');
+
+      function renderNodes() {
+        trackEl.innerHTML = NODES.map((n, idx) => `
+          <button class="pipe-node ${idx === activeNodeIdx ? 'active' : ''}" data-idx="${idx}">
+            <div class="pipe-step">
+              <span class="pipe-num">${n.step}</span>
+              <span class="pipe-layer">${n.layer}</span>
+            </div>
+            <div class="pipe-title">${n.title}</div>
+            <div class="pipe-tech">${n.tech}</div>
+          </button>
+        `).join('');
+        trackEl.querySelectorAll('.pipe-node').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeNodeIdx = Number(btn.dataset.idx);
+            renderNodes();
+          });
+        });
+
+        const n = NODES[activeNodeIdx];
+        inspEl.innerHTML = `
+          <div>
+            <div class="section-kicker" style="margin-bottom:4px">Stage ${n.step} · ${n.layer}</div>
+            <h3>${n.title}</h3>
+            <p>${n.desc}</p>
+            <div class="inspector-meta">${n.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <div class="code-box">${n.code}</div>
+        `;
+      }
+      renderNodes();
+
+      /* 3. Interactive Live Email Walkthrough */
+      const EXAMPLES = D.examples;
+      let activeExIdx = 0;
+      const selEl = document.getElementById('sim-selector');
+
+      function renderExample() {
+        selEl.innerHTML = EXAMPLES.map((ex, idx) => `
+          <button class="sim-pill ${idx === activeExIdx ? 'active' : ''}" data-idx="${idx}">
+            <span class="lang-badge">${ex.detected_language.toUpperCase()}</span>
+            <span>${ex.label}</span>
+          </button>
+        `).join('');
+        selEl.querySelectorAll('.sim-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeExIdx = Number(btn.dataset.idx);
+            renderExample();
+          });
+        });
+
+        const ex = EXAMPLES[activeExIdx];
+        ['panel-input', 'panel-output'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('flash');
+          void el.offsetWidth;
+          el.classList.add('flash');
+        });
+
+        document.getElementById('sim-email-id').textContent = ex.email_id;
+        document.getElementById('sim-meta').textContent = `From: ${ex.sender_name} <${ex.sender_email}>  ·  Received: ${ex.received_at.slice(0, 16).replace('T', ' ')} UTC`;
+        document.getElementById('sim-subject').textContent = ex.subject;
+        document.getElementById('sim-body').textContent = ex.body;
+
+        document.getElementById('sim-crm-grid').innerHTML = `
+          <div class="kv-item"><div class="kv-k">CRM Match</div><div class="kv-v">${ex.is_existing_customer ? 'Existing (' + (ex.matched_customer_id || 'Matched') + ')' : 'New / Unregistered Prospect'}</div></div>
+          <div class="kv-item"><div class="kv-k">Customer Country &amp; Tier</div><div class="kv-v">${ex.customer_country} · ${ex.loyalty_tier}</div></div>
+          <div class="kv-item"><div class="kv-k">Linked Order ID</div><div class="kv-v">${ex.related_order_id || 'None (Pre-Sales / Account)'}</div></div>
+          <div class="kv-item"><div class="kv-k">Detected Language</div><div class="kv-v">${ex.language_name} (${ex.detected_language.toUpperCase()})</div></div>
+        `;
+
+        const routeBadge = document.getElementById('sim-routing-badge');
+        routeBadge.textContent = ex.routing_decision;
+        routeBadge.className = 'status-badge ' + (
+          ex.routing_decision === 'AUTO_EXECUTED' ? 'badge-auto' :
+          ex.routing_decision === 'AUTO_WITH_AUDIT' ? 'badge-audit' : 'badge-manual'
+        );
+
+        const conf = Number(ex.confidence_score);
+        document.getElementById('sim-conf-score').textContent = `${conf.toFixed(1)}%`;
+        const fill = document.getElementById('sim-gauge-fill');
+        fill.style.width = `${conf}%`;
+        fill.style.background = ex.routing_decision === 'AUTO_EXECUTED' ? 'var(--teal)' :
+                                ex.routing_decision === 'AUTO_WITH_AUDIT' ? 'var(--amber)' : 'var(--coral)';
+
+        const gb = document.getElementById('sim-guardrail');
+        if (ex.guardrail_override) {
+          gb.textContent = `🛡️ COMPLIANCE GUARDRAIL OVERRIDE: ${ex.guardrail_reason}`;
+          gb.classList.add('show');
+        } else {
+          gb.classList.remove('show');
+        }
+
+        document.getElementById('sim-ai-grid').innerHTML = `
+          <div class="kv-item"><div class="kv-k">Category</div><div class="kv-v">${ex.category}</div></div>
+          <div class="kv-item"><div class="kv-k">Sentiment &amp; Urgency</div><div class="kv-v">${ex.sentiment} (${Number(ex.sentiment_score).toFixed(2)}) · ${ex.is_urgent ? 'URGENT' : 'Normal'}</div></div>
+          <div class="kv-item"><div class="kv-k">Recommended Action</div><div class="kv-v">${ex.recommended_action}</div></div>
+          <div class="kv-item"><div class="kv-k">Assigned Team · Latency</div><div class="kv-v">${ex.assigned_team} · ${(ex.llm_latency_ms / 1000).toFixed(1)}s</div></div>
+        `;
+        document.getElementById('sim-reply').textContent = ex.recommended_reply;
+      }
+      renderExample();
+
+      /* 4. Multilingual Performance Cards */
+      document.getElementById('lang-grid').innerHTML = D.languages.map(l => `
+        <div class="lang-card">
+          <div class="lang-top">
+            <span class="lang-name">${l.language_name}</span>
+            <span class="lang-code">${l.detected_language.toUpperCase()}</span>
+          </div>
+          <div class="lang-stat-row"><span>Emails</span><strong>${l.email_count}</strong></div>
+          <div class="lang-stat-row"><span>Automation</span><strong style="color:var(--teal)">${(l.automation_rate * 100).toFixed(1)}%</strong></div>
+          <div class="lang-stat-row"><span>Cat. Accuracy</span><strong>${(l.category_accuracy_rate * 100).toFixed(1)}%</strong></div>
+          <div class="lang-stat-row"><span>Mean Conf.</span><strong>${Number(l.avg_confidence_score).toFixed(1)}%</strong></div>
+        </div>
+      `).join('');
+
+      /* 5. Confidence Calibration Histogram (Interactive SVG) */
+      (function renderHistogram() {
+        const bins = {};
+        for (let b = 45; b <= 95; b += 5) {
+          bins[b] = { AUTO_EXECUTED: 0, AUTO_WITH_AUDIT: 0, MANUAL_REVIEW: 0 };
+        }
+        D.confidence_bins.forEach(r => {
+          const b = Math.max(45, Math.min(95, Math.floor(Number(r.bin_start) / 5) * 5));
+          if (!bins[b]) bins[b] = { AUTO_EXECUTED: 0, AUTO_WITH_AUDIT: 0, MANUAL_REVIEW: 0 };
+          bins[b][r.routing_decision] = (bins[b][r.routing_decision] || 0) + Number(r.cnt);
+        });
+        const keys = Object.keys(bins).map(Number).sort((a, b) => a - b);
+        const maxVal = Math.max(...keys.map(b => bins[b].AUTO_EXECUTED + bins[b].AUTO_WITH_AUDIT + bins[b].MANUAL_REVIEW), 10);
+
+        const W = 560, H = 250, padL = 36, padR = 16, padT = 26, padB = 34;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const barSlot = plotW / keys.length;
+        const barW = barSlot * 0.72;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">`;
+        // Horizontal gridlines
+        for (let g = 0; g <= 4; g++) {
+          const v = Math.round((maxVal * g) / 4);
+          const y = padT + plotH - (plotH * g) / 4;
+          svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#ECE7DE" stroke-width="1"/>`;
+          svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#7B8794">${v}</text>`;
+        }
+
+        // Stacked bars
+        const colors = { MANUAL_REVIEW: '#C84B31', AUTO_WITH_AUDIT: '#D48806', AUTO_EXECUTED: '#0D8A6A' };
+        const order = ['AUTO_EXECUTED', 'AUTO_WITH_AUDIT', 'MANUAL_REVIEW'];
+
+        keys.forEach((b, i) => {
+          const x = padL + i * barSlot + (barSlot - barW) / 2;
+          let yCursor = padT + plotH;
+          const total = bins[b].AUTO_EXECUTED + bins[b].AUTO_WITH_AUDIT + bins[b].MANUAL_REVIEW;
+          order.forEach(route => {
+            const cnt = bins[b][route];
+            if (!cnt) return;
+            const h = (cnt / maxVal) * plotH;
+            yCursor -= h;
+            svg += `<rect x="${x}" y="${yCursor}" width="${barW}" height="${h}" rx="2" fill="${colors[route]}" class="hist-bar" data-bin="${b}-${b+5}%" data-route="${route}" data-cnt="${cnt}" data-total="${total}" style="cursor:pointer"/>`;
+          });
+          svg += `<text x="${x + barW / 2}" y="${H - 12}" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#52606D">${b}%</text>`;
+        });
+
+        // Vertical threshold markers at 85% and 95%
+        [85, 95].forEach(th => {
+          const idx = keys.indexOf(th);
+          if (idx >= 0) {
+            const tx = padL + idx * barSlot;
+            const col = th === 85 ? '#C97D00' : '#0D8A6A';
+            svg += `<line x1="${tx}" x2="${tx}" y1="${padT - 8}" y2="${padT + plotH}" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+            svg += `<text x="${tx + 4}" y="${padT - 10}" font-family="JetBrains Mono" font-size="9.5" font-weight="600" fill="${col}">${th}%</text>`;
+          }
+        });
+
+        svg += `</svg>`;
+        const container = document.getElementById('hist-container');
+        container.innerHTML = svg;
+        container.querySelectorAll('.hist-bar').forEach(el => {
+          el.addEventListener('mousemove', e => {
+            showTip(e, `<strong>Confidence ${el.dataset.bin}</strong><br>${el.dataset.route}: ${el.dataset.cnt} emails (bin total: ${el.dataset.total})`);
+          });
+          el.addEventListener('mouseleave', hideTip);
+        });
+      })();
+
+      /* 6. Support Categories Horizontal Stacked Bars */
+      const maxCat = Math.max(...D.categories.map(c => c.total), 1);
+      document.getElementById('cat-bars').innerHTML = D.categories.map(c => {
+        const wAuto = (c.full_auto / maxCat) * 100;
+        const wAudit = (c.auto_audit / maxCat) * 100;
+        const wMan = (c.manual_review / maxCat) * 100;
+        return `
+          <div class="hbar-row" title="${c.category}: Auto=${c.full_auto}, Audit=${c.auto_audit}, Manual=${c.manual_review} (Mean Conf ${c.avg_conf}%)">
+            <div class="hbar-label">${c.category}</div>
+            <div class="hbar-track">
+              <div class="hbar-seg" style="width:${wAuto}%;background:var(--teal)"></div>
+              <div class="hbar-seg" style="width:${wAudit}%;background:var(--amber)"></div>
+              <div class="hbar-seg" style="width:${wMan}%;background:var(--coral)"></div>
+            </div>
+            <div class="hbar-total">${c.total}</div>
+          </div>
+        `;
+      }).join('');
+
+      /* 7. Category x Sentiment Heatmap */
+      (function renderHeatmap() {
+        const sents = ['FRUSTRATED', 'NEGATIVE', 'NEUTRAL', 'POSITIVE'];
+        const cats = D.categories.map(c => c.category);
+        const lookup = {};
+        let maxC = 1;
+        D.sentiment_matrix.forEach(r => {
+          lookup[`${r.category}|${r.sentiment}`] = r.email_count;
+          if (r.email_count > maxC) maxC = r.email_count;
+        });
+        let html = `<table class="heatmap-table"><thead><tr><th>Category</th>${sents.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>`;
+        cats.forEach(cat => {
+          html += `<tr><td class="hm-cat">${cat}</td>`;
+          sents.forEach(s => {
+            const v = lookup[`${cat}|${s}`] || 0;
+            const alpha = v === 0 ? 0.04 : (0.14 + 0.82 * (v / maxC));
+            const bg = `rgba(11, 99, 150, ${alpha.toFixed(2)})`;
+            const fg = alpha > 0.55 ? '#FFFFFF' : '#171D23';
+            html += `<td class="hm-cell" style="background:${bg};color:${fg}">${v || '·'}</td>`;
+          });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById('heatmap-container').innerHTML = html;
+      })();
+
+      /* 8. Product Issue Hotspots Table */
+      document.getElementById('hotspots-container').innerHTML = `
+        <table class="hotspot-table">
+          <thead>
+            <tr><th>Product</th><th>Category</th><th>Tickets</th><th>Damaged</th><th>Returns</th></tr>
+          </thead>
+          <tbody>
+            ${D.product_hotspots.map(p => `
+              <tr>
+                <td><strong>${p.product_name}</strong> ${p.is_fragile ? '<span class="fragile-tag">FRAGILE</span>' : ''}</td>
+                <td style="color:var(--ink-muted)">${p.product_category}</td>
+                <td style="font-family:var(--font-mono);font-weight:700">${p.support_ticket_count}</td>
+                <td style="font-family:var(--font-mono);color:var(--coral)">${p.damaged_item_tickets}</td>
+                <td style="font-family:var(--font-mono)">${p.return_refund_tickets}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      /* 9. Medallion & dbt Governance Code Tabs */
+      const TABS = [
+        {
+          id: 'gdpr-test', label: 'GDPR dbt Compliance Test',
+          code: `<span class="cm">-- dbt/tests/assert_gdpr_never_auto_executed.sql</span>
+<span class="cm">-- Singular dbt test asserting ZERO GDPR requests were ever auto-executed.</span>
+
+<span class="kw">SELECT</span>
+    email_id,
+    category,
+    confidence_score,
+    routing_decision,
+    guardrail_override
+<span class="kw">FROM</span> {{ ref(<span class="st">'fct_ai_support_events'</span>) }}
+<span class="kw">WHERE</span> category = <span class="st">'GDPR_REQUEST'</span>
+  <span class="kw">AND</span> routing_decision &lt;&gt; <span class="st">'MANUAL_REVIEW'</span>
+
+<span class="cm">-- Verified Live Result:</span>
+<span class="ok">-- PASS assert_gdpr_never_auto_executed (0 rows returned · 22/22 intercepted)</span>`
+        },
+        {
+          id: 'silver', label: 'Silver Live Deduplication',
+          code: `<span class="cm">-- dbt/models/silver/stg_email_triage_events.sql</span>
+<span class="cm">-- Materialized as a live Databricks SQL View for zero-lag analytics.</span>
+
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="kw">TRIM</span>(email_id) <span class="kw">AS</span> email_id,
+        <span class="kw">CAST</span>(processed_at <span class="kw">AS TIMESTAMP</span>) <span class="kw">AS</span> processed_at,
+        <span class="kw">UPPER</span>(<span class="kw">TRIM</span>(category)) <span class="kw">AS</span> category,
+        <span class="kw">CAST</span>(confidence_score <span class="kw">AS DOUBLE</span>) <span class="kw">AS</span> confidence_score,
+        <span class="kw">UPPER</span>(<span class="kw">TRIM</span>(routing_decision)) <span class="kw">AS</span> routing_decision,
+        <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY TRIM</span>(email_id)
+            <span class="kw">ORDER BY CAST</span>(processed_at <span class="kw">AS TIMESTAMP</span>) <span class="kw">DESC</span>
+        ) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span> {{ source(<span class="st">'nordic_nest_bronze'</span>, <span class="st">'bronze_email_triage_events'</span>) }}
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rn = 1`
+        },
+        {
+          id: 'gold', label: 'Gold Executive KPIs',
+          code: `<span class="cm">-- dbt/models/gold/mart_ai_performance_kpis.sql</span>
+<span class="kw">SELECT</span>
+    <span class="kw">COUNT</span>(*) <span class="kw">AS</span> total_emails_processed,
+    <span class="kw">ROUND</span>(<span class="kw">AVG</span>(<span class="kw">CAST</span>(automated_flag <span class="kw">AS DOUBLE</span>)), 4) <span class="kw">AS</span> automation_rate,
+    <span class="kw">SUM</span>(guardrail_override_flag) <span class="kw">AS</span> total_gdpr_guardrail_overrides,
+    <span class="kw">ROUND</span>(<span class="kw">AVG</span>(<span class="kw">CAST</span>(is_category_correct <span class="kw">AS DOUBLE</span>)), 4) <span class="kw">AS</span> category_accuracy_rate,
+    <span class="kw">ROUND</span>(<span class="kw">SUM</span>(estimated_llm_cost_usd), 4) <span class="kw">AS</span> total_estimated_cost_usd,
+    <span class="kw">ROUND</span>(<span class="kw">SUM</span>(estimated_agent_minutes_saved) / 60.0, 2) <span class="kw">AS</span> total_agent_hours_saved
+<span class="kw">FROM</span> {{ ref(<span class="st">'fct_ai_support_events'</span>) }}`
+        },
+        {
+          id: 'replay', label: 'One-Command Replay Script',
+          code: `<span class="cm"># Replay all 450 chronological emails from zero (preserves synthetic seed data)</span>
+$ make replay
+
+<span class="ok">[1/5] Stopping simulator and AI triage worker...</span>
+<span class="ok">[2/5] Ensuring Postgres and Kafka are running...</span>
+<span class="ok">[3/5] Purging Kafka topics &amp; consumer group nordic_nest_ai_triage_v1...</span>
+<span class="ok">[4/5] Resetting PostgreSQL triage results &amp; unsent email flags...</span>
+<span class="ok">[5/5] Truncating Databricks Bronze streaming tables (dashboard resets to 0/450)...</span>
+<span class="ok">Starting fresh live simulation (1-10 emails every 5s)...</span>`
+        }
+      ];
+
+      let activeTab = 'gdpr-test';
+      const tabsEl = document.getElementById('code-tabs');
+      const viewerEl = document.getElementById('code-viewer');
+
+      function renderTabs() {
+        tabsEl.innerHTML = TABS.map(t => `
+          <button class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-id="${t.id}">${t.label}</button>
+        `).join('');
+        tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeTab = btn.dataset.id;
+            renderTabs();
+          });
+        });
+        viewerEl.innerHTML = TABS.find(t => t.id === activeTab).code;
+      }
+      renderTabs();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1183 @@
+{
+  "datasets": [
+    {
+      "name": "ds_events",
+      "displayName": "AI Support Triage Events",
+      "queryLines": [
+        "SELECT\n",
+        "  email_id,\n",
+        "  received_at,\n",
+        "  received_date,\n",
+        "  received_month,\n",
+        "  processed_at,\n",
+        "  processed_minute,\n",
+        "  sender_email,\n",
+        "  customer_name,\n",
+        "  customer_country,\n",
+        "  loyalty_tier,\n",
+        "  is_existing_customer,\n",
+        "  customer_type_label,\n",
+        "  related_order_id,\n",
+        "  order_total_eur,\n",
+        "  detected_language,\n",
+        "  language_name,\n",
+        "  category,\n",
+        "  is_urgent,\n",
+        "  sentiment,\n",
+        "  sentiment_score,\n",
+        "  confidence_score,\n",
+        "  confidence_band,\n",
+        "  routing_decision,\n",
+        "  guardrail_override,\n",
+        "  recommended_action,\n",
+        "  assigned_team,\n",
+        "  priority,\n",
+        "  llm_latency_ms,\n",
+        "  total_tokens,\n",
+        "  estimated_llm_cost_usd,\n",
+        "  estimated_agent_minutes_saved,\n",
+        "  automated_flag,\n",
+        "  full_auto_flag,\n",
+        "  auto_audit_flag,\n",
+        "  manual_review_flag,\n",
+        "  guardrail_override_flag,\n",
+        "  urgent_flag,\n",
+        "  is_category_correct,\n",
+        "  is_customer_match_correct,\n",
+        "  is_language_correct,\n",
+        "  subject,\n",
+        "  recommended_reply\n",
+        "FROM fct_ai_support_events\n",
+        "ORDER BY processed_at DESC"
+      ],
+      "columns": [
+        {
+          "displayName": "Total Emails",
+          "description": "Count of triaged customer support emails",
+          "expression": "COUNT(`email_id`)"
+        },
+        {
+          "displayName": "Automation Rate",
+          "description": "Share of emails automated (AUTO_EXECUTED + AUTO_WITH_AUDIT)",
+          "expression": "AVG(CAST(`automated_flag` AS DOUBLE))"
+        },
+        {
+          "displayName": "Avg Confidence",
+          "description": "Mean DeepSeek V4 Flash confidence score (0-100)",
+          "expression": "AVG(`confidence_score`)"
+        },
+        {
+          "displayName": "Category Accuracy",
+          "description": "Share of emails matching ground-truth support category",
+          "expression": "AVG(CAST(`is_category_correct` AS DOUBLE))"
+        },
+        {
+          "displayName": "Manual Review Count",
+          "description": "Emails routed to human agents or GDPR DPO",
+          "expression": "SUM(`manual_review_flag`)"
+        },
+        {
+          "displayName": "GDPR Overrides",
+          "description": "High-confidence GDPR requests intercepted by compliance guardrail",
+          "expression": "SUM(`guardrail_override_flag`)"
+        },
+        {
+          "displayName": "Avg Latency ms",
+          "description": "Mean end-to-end Inceptron DeepSeek V4 Flash inference latency in ms",
+          "expression": "AVG(`llm_latency_ms`)"
+        },
+        {
+          "displayName": "Agent Hours Saved",
+          "description": "Estimated support specialist hours saved through AI automation and draft generation",
+          "expression": "SUM(`estimated_agent_minutes_saved`) / 60.0"
+        }
+      ]
+    },
+    {
+      "name": "ds_products",
+      "displayName": "Product Issue Hotspots",
+      "queryLines": [
+        "SELECT\n",
+        "  product_id,\n",
+        "  sku,\n",
+        "  product_name,\n",
+        "  product_category,\n",
+        "  is_fragile,\n",
+        "  support_ticket_count,\n",
+        "  damaged_item_tickets,\n",
+        "  return_refund_tickets,\n",
+        "  missing_item_tickets,\n",
+        "  avg_confidence_score,\n",
+        "  avg_sentiment_score,\n",
+        "  automation_rate\n",
+        "FROM mart_product_issue_hotspots\n",
+        "ORDER BY support_ticket_count DESC\n",
+        "LIMIT 15"
+      ]
+    },
+    {
+      "name": "ds_manual_queue",
+      "displayName": "Manual Review Queue",
+      "queryLines": [
+        "SELECT\n",
+        "  email_id,\n",
+        "  processed_at,\n",
+        "  priority,\n",
+        "  assigned_team,\n",
+        "  category,\n",
+        "  language_name,\n",
+        "  customer_name,\n",
+        "  sender_email,\n",
+        "  loyalty_tier,\n",
+        "  related_order_id,\n",
+        "  sentiment,\n",
+        "  confidence_score,\n",
+        "  guardrail_override,\n",
+        "  escalation_reason,\n",
+        "  recommended_action,\n",
+        "  subject\n",
+        "FROM mart_manual_review_backlog\n",
+        "LIMIT 100"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "executive_overview",
+      "displayName": "AI Support Command Center",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "title-overview",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Nordic Nest Home — Real-Time AI Customer Support Command Center\n",
+                "\n",
+                "Live monitoring of the **Kafka -> DeepSeek V4 Flash (Inceptron) -> PostgreSQL -> Databricks Unity Catalog (dbt Medallion)** customer support automation pipeline across 5 European languages (`EN`, `ES`, `FR`, `DE`, `SV`). Routing policy: **>=95%** full automation (`AUTO_EXECUTED`), **85-94%** automated with post-QA audit (`AUTO_WITH_AUDIT`), and **<85% or any GDPR request** escalated to human review (`MANUAL_REVIEW`)."
+              ]
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 12, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "kpi-total-emails",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Total Emails)", "expression": "MEASURE(`Total Emails`)" },
+                    { "name": "monthly(received_at)", "expression": "DATE_TRUNC(\"MONTH\", `received_at`)" }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    { "direction": "DESC", "expression": "DATE_TRUNC(\"MONTH\", `received_at`)" }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Total Emails)",
+                  "displayName": "Emails Processed",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "max", "places": 0 } },
+                  "formatTemplate": "{{ @formatted }} / 450"
+                },
+                "period": { "fieldName": "monthly(received_at)" }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Emails Processed",
+                "showDescription": true,
+                "description": "Live progress across the 450-email chronological simulation"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-automation-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Automation Rate)", "expression": "MEASURE(`Automation Rate`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Automation Rate)",
+                  "displayName": "Automation Rate",
+                  "format": { "type": "number-percent", "decimalPlaces": { "type": "exact", "places": 1 } }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "AI Automation Rate",
+                "showDescription": true,
+                "description": "AUTO_EXECUTED + AUTO_WITH_AUDIT share"
+              }
+            }
+          },
+          "position": { "x": 3, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-avg-confidence",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Avg Confidence)", "expression": "MEASURE(`Avg Confidence`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Confidence)",
+                  "displayName": "Avg Confidence",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 1 } },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mean AI Confidence",
+                "showDescription": true,
+                "description": "Calibrated 0-100 confidence across triaged tickets"
+              }
+            }
+          },
+          "position": { "x": 6, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-category-accuracy",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Category Accuracy)", "expression": "MEASURE(`Category Accuracy`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Category Accuracy)",
+                  "displayName": "Category Accuracy",
+                  "format": { "type": "number-percent", "decimalPlaces": { "type": "exact", "places": 1 } }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "AI Category Accuracy",
+                "showDescription": true,
+                "description": "Live benchmark vs held-out simulation ground truth"
+              }
+            }
+          },
+          "position": { "x": 9, "y": 2, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-manual-queue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Manual Review Count)", "expression": "MEASURE(`Manual Review Count`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Manual Review Count)",
+                  "displayName": "Manual Review",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "max", "places": 0 } }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Manual Review Queue",
+                "showDescription": true,
+                "description": "Tickets <85% confidence or compliance-escalated"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 5, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-gdpr-overrides",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(GDPR Overrides)", "expression": "MEASURE(`GDPR Overrides`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(GDPR Overrides)",
+                  "displayName": "GDPR Overrides",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "max", "places": 0 } }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "GDPR Guardrail Overrides",
+                "showDescription": true,
+                "description": "High-confidence GDPR requests intercepted for DPO review"
+              }
+            }
+          },
+          "position": { "x": 3, "y": 5, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-avg-latency",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Avg Latency ms)", "expression": "MEASURE(`Avg Latency ms`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Avg Latency ms)",
+                  "displayName": "Avg Latency",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "max", "places": 0 } },
+                  "formatTemplate": "{{ @formatted }} ms"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mean LLM Latency",
+                "showDescription": true,
+                "description": "Inceptron DeepSeek V4 Flash response time"
+              }
+            }
+          },
+          "position": { "x": 6, "y": 5, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "kpi-hours-saved",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "measure(Agent Hours Saved)", "expression": "MEASURE(`Agent Hours Saved`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Agent Hours Saved)",
+                  "displayName": "Hours Saved",
+                  "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 1 } },
+                  "formatTemplate": "{{ @formatted }} hrs"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Agent Hours Saved",
+                "showDescription": true,
+                "description": "Estimated support team capacity unlocked by AI"
+              }
+            }
+          },
+          "position": { "x": 9, "y": 5, "width": 3, "height": 3 }
+        },
+        {
+          "widget": {
+            "name": "chart-monthly-routing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "monthly(received_at)", "expression": "DATE_TRUNC(\"MONTH\", `received_at`)" },
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(received_at)",
+                  "scale": { "type": "temporal" },
+                  "displayName": "Email Month (2026)"
+                },
+                "y": {
+                  "fieldName": "count(email_id)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Emails"
+                },
+                "color": {
+                  "fieldName": "routing_decision",
+                  "displayName": "Routing Decision",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "AUTO_EXECUTED", "color": "#009E73" },
+                      { "value": "AUTO_WITH_AUDIT", "color": "#E69F00" },
+                      { "value": "MANUAL_REVIEW", "color": "#D55E00" }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Chronological Email Volume by AI Routing Decision (Jan–Dec 2026)"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 8, "width": 8, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-routing-share",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(email_id)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Emails"
+                },
+                "color": {
+                  "fieldName": "routing_decision",
+                  "displayName": "Routing Tier",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "AUTO_EXECUTED", "color": "#009E73" },
+                      { "value": "AUTO_WITH_AUDIT", "color": "#E69F00" },
+                      { "value": "MANUAL_REVIEW", "color": "#D55E00" }
+                    ]
+                  }
+                },
+                "label": { "show": true }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "AI Routing Decision Mix"
+              }
+            }
+          },
+          "position": { "x": 8, "y": 8, "width": 4, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-category-routing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "category", "expression": "`category`" },
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "count(email_id)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Support Emails"
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": { "type": "categorical", "sort": { "by": "value" } },
+                  "axis": { "hideTitle": true }
+                },
+                "color": {
+                  "fieldName": "routing_decision",
+                  "displayName": "Routing Decision",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "AUTO_EXECUTED", "color": "#009E73" },
+                      { "value": "AUTO_WITH_AUDIT", "color": "#E69F00" },
+                      { "value": "MANUAL_REVIEW", "color": "#D55E00" }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Tickets by Support Category & Automation Outcome"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 14, "width": 6, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-confidence-hist",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "bin(confidence_score, binWidth=5)", "expression": "BIN_FLOOR(`confidence_score`, 5)" },
+                    { "name": "count(*)", "expression": "COUNT(`*`)" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "histogram",
+              "encodings": {
+                "x": {
+                  "fieldName": "bin(confidence_score, binWidth=5)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "AI Confidence Score (0-100)"
+                },
+                "y": {
+                  "fieldName": "count(*)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Email Count"
+                },
+                "color": {
+                  "fieldName": "routing_decision",
+                  "displayName": "Routing Tier",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "AUTO_EXECUTED", "color": "#009E73" },
+                      { "value": "AUTO_WITH_AUDIT", "color": "#E69F00" },
+                      { "value": "MANUAL_REVIEW", "color": "#D55E00" }
+                    ]
+                  }
+                }
+              },
+              "annotations": [
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": { "dataValue": "85", "dataType": "INTEGER" },
+                    "label": { "value": "85% Manual/Audit" },
+                    "color": { "value": { "hex": "#E69F00" } }
+                  }
+                },
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": { "dataValue": "95", "dataType": "INTEGER" },
+                    "label": { "value": "95% Full Auto" },
+                    "color": { "value": { "hex": "#009E73" } }
+                  }
+                }
+              ],
+              "frame": {
+                "showTitle": true,
+                "title": "AI Confidence Calibration & Threshold Boundaries (85% / 95%)",
+                "showDescription": true,
+                "description": "High-confidence orange bars in 95-100% are GDPR requests safely intercepted by compliance policy"
+              }
+            }
+          },
+          "position": { "x": 6, "y": 14, "width": 6, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-sentiment-heatmap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "sentiment", "expression": "`sentiment`" },
+                    { "name": "category", "expression": "`category`" },
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "sentiment",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": { "by": "custom-order", "orderedValues": ["FRUSTRATED", "NEGATIVE", "NEUTRAL", "POSITIVE"] }
+                  },
+                  "axis": { "hideTitle": true }
+                },
+                "y": {
+                  "fieldName": "category",
+                  "scale": { "type": "categorical" },
+                  "axis": { "hideTitle": true }
+                },
+                "color": {
+                  "fieldName": "count(email_id)",
+                  "displayName": "Emails",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "custom-sequential",
+                      "colors": { "start": "#EDF4F8", "end": "#0072B2" }
+                    }
+                  }
+                },
+                "label": { "show": true }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Support Category x Customer Sentiment Matrix"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 20, "width": 6, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-language-routing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "language_name", "expression": "`language_name`" },
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "language_name",
+                  "scale": { "type": "categorical" },
+                  "displayName": "Detected European Language"
+                },
+                "y": {
+                  "fieldName": "count(email_id)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Emails"
+                },
+                "color": {
+                  "fieldName": "routing_decision",
+                  "displayName": "Routing Decision",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "AUTO_EXECUTED", "color": "#009E73" },
+                      { "value": "AUTO_WITH_AUDIT", "color": "#E69F00" },
+                      { "value": "MANUAL_REVIEW", "color": "#D55E00" }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Multilingual Support Performance (EN, ES, FR, DE, SV)"
+              }
+            }
+          },
+          "position": { "x": 6, "y": 20, "width": 6, "height": 6 }
+        }
+      ]
+    },
+    {
+      "name": "operations_audit",
+      "displayName": "Operations, Products & Manual Queue",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "title-ops",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Operations, Product Issue Hotspots & Human-in-the-Loop Queue\n",
+                "\n",
+                "Drill into which **Nordic Nest Home** products generate the highest ticket & damage volume, track workload across escalation teams (`GDPR_DPO`, `VIP_ESCALATIONS`, `B2B_SALES`, `TIER2_SUPPORT`), and inspect live AI draft replies."
+              ]
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 12, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "chart-product-hotspots",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_products",
+                  "fields": [
+                    { "name": "product_name", "expression": "`product_name`" },
+                    { "name": "support_ticket_count", "expression": "`support_ticket_count`" },
+                    { "name": "product_category", "expression": "`product_category`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "support_ticket_count",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Support Tickets"
+                },
+                "y": {
+                  "fieldName": "product_name",
+                  "scale": { "type": "categorical", "sort": { "by": "value" } },
+                  "axis": { "hideTitle": true }
+                },
+                "color": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": { "type": "categorical" }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 15 Nordic Nest Home Products by Support Ticket Volume"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 2, "width": 7, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "chart-team-priority",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "assigned_team", "expression": "`assigned_team`" },
+                    { "name": "count(email_id)", "expression": "COUNT(`email_id`)" },
+                    { "name": "priority", "expression": "`priority`" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "assigned_team",
+                  "scale": { "type": "categorical" },
+                  "displayName": "Assigned Queue / Team"
+                },
+                "y": {
+                  "fieldName": "count(email_id)",
+                  "scale": { "type": "quantitative" },
+                  "displayName": "Tickets"
+                },
+                "color": {
+                  "fieldName": "priority",
+                  "displayName": "Priority",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      { "value": "CRITICAL", "color": "#D55E00" },
+                      { "value": "HIGH", "color": "#E69F00" },
+                      { "value": "NORMAL", "color": "#0072B2" }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Workload Distribution by Assigned Team & Priority"
+              }
+            }
+          },
+          "position": { "x": 7, "y": 2, "width": 5, "height": 6 }
+        },
+        {
+          "widget": {
+            "name": "table-manual-queue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_manual_queue",
+                  "fields": [
+                    { "name": "email_id", "expression": "`email_id`" },
+                    { "name": "priority", "expression": "`priority`" },
+                    { "name": "assigned_team", "expression": "`assigned_team`" },
+                    { "name": "category", "expression": "`category`" },
+                    { "name": "language_name", "expression": "`language_name`" },
+                    { "name": "customer_name", "expression": "`customer_name`" },
+                    { "name": "related_order_id", "expression": "`related_order_id`" },
+                    { "name": "confidence_score", "expression": "`confidence_score`" },
+                    { "name": "guardrail_override", "expression": "`guardrail_override`" },
+                    { "name": "escalation_reason", "expression": "`escalation_reason`" },
+                    { "name": "subject", "expression": "`subject`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "email_id", "displayName": "Email ID" },
+                  {
+                    "fieldName": "priority",
+                    "displayName": "Priority",
+                    "style": {
+                      "type": "basic",
+                      "rules": [
+                        {
+                          "condition": { "operand": { "type": "data-value", "value": "CRITICAL" }, "operator": "=" },
+                          "backgroundColor": { "hex": "#F8D7DA" }
+                        },
+                        {
+                          "condition": { "operand": { "type": "data-value", "value": "HIGH" }, "operator": "=" },
+                          "backgroundColor": { "hex": "#FFF3CD" }
+                        }
+                      ]
+                    }
+                  },
+                  { "fieldName": "assigned_team", "displayName": "Team" },
+                  { "fieldName": "category", "displayName": "Category" },
+                  { "fieldName": "language_name", "displayName": "Language" },
+                  { "fieldName": "customer_name", "displayName": "Customer" },
+                  { "fieldName": "related_order_id", "displayName": "Order ID" },
+                  {
+                    "fieldName": "confidence_score",
+                    "displayName": "Confidence %",
+                    "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 1 } }
+                  },
+                  { "fieldName": "guardrail_override", "displayName": "GDPR Override" },
+                  { "fieldName": "escalation_reason", "displayName": "Escalation Reason" },
+                  { "fieldName": "subject", "displayName": "Subject" }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Live Manual Review & GDPR Compliance Escalation Queue"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 8, "width": 12, "height": 7 }
+        },
+        {
+          "widget": {
+            "name": "table-latest-decisions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "processed_at", "expression": "`processed_at`" },
+                    { "name": "email_id", "expression": "`email_id`" },
+                    { "name": "language_name", "expression": "`language_name`" },
+                    { "name": "category", "expression": "`category`" },
+                    { "name": "customer_type_label", "expression": "`customer_type_label`" },
+                    { "name": "related_order_id", "expression": "`related_order_id`" },
+                    { "name": "sentiment", "expression": "`sentiment`" },
+                    { "name": "confidence_score", "expression": "`confidence_score`" },
+                    { "name": "routing_decision", "expression": "`routing_decision`" },
+                    { "name": "recommended_action", "expression": "`recommended_action`" },
+                    { "name": "llm_latency_ms", "expression": "`llm_latency_ms`" },
+                    { "name": "recommended_reply", "expression": "`recommended_reply`" }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  { "fieldName": "processed_at", "displayName": "Processed At" },
+                  { "fieldName": "email_id", "displayName": "Email ID" },
+                  { "fieldName": "language_name", "displayName": "Lang" },
+                  { "fieldName": "category", "displayName": "Category" },
+                  { "fieldName": "customer_type_label", "displayName": "Customer Type" },
+                  { "fieldName": "related_order_id", "displayName": "Order ID" },
+                  { "fieldName": "sentiment", "displayName": "Sentiment" },
+                  {
+                    "fieldName": "confidence_score",
+                    "displayName": "Conf %",
+                    "format": { "type": "number-plain", "decimalPlaces": { "type": "exact", "places": 1 } }
+                  },
+                  { "fieldName": "routing_decision", "displayName": "Routing" },
+                  { "fieldName": "recommended_action", "displayName": "Action" },
+                  { "fieldName": "llm_latency_ms", "displayName": "Latency (ms)" },
+                  { "fieldName": "recommended_reply", "displayName": "AI Recommended Reply" }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latest Real-Time AI Triage Decisions & Recommended Replies"
+              }
+            }
+          },
+          "position": { "x": 0, "y": 15, "width": 12, "height": 7 }
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "displayName": "Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filter-routing",
+            "queries": [
+              {
+                "name": "q_routing",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [{ "name": "routing_decision", "expression": "`routing_decision`" }],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [{ "fieldName": "routing_decision", "displayName": "Routing Decision", "queryName": "q_routing" }]
+              },
+              "frame": { "showTitle": true, "title": "Routing Decision" }
+            }
+          },
+          "position": { "x": 0, "y": 0, "width": 3, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filter-category",
+            "queries": [
+              {
+                "name": "q_category",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [{ "name": "category", "expression": "`category`" }],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [{ "fieldName": "category", "displayName": "Support Category", "queryName": "q_category" }]
+              },
+              "frame": { "showTitle": true, "title": "Support Category" }
+            }
+          },
+          "position": { "x": 3, "y": 0, "width": 3, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filter-language",
+            "queries": [
+              {
+                "name": "q_language",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [{ "name": "language_name", "expression": "`language_name`" }],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [{ "fieldName": "language_name", "displayName": "Language", "queryName": "q_language" }]
+              },
+              "frame": { "showTitle": true, "title": "Language" }
+            }
+          },
+          "position": { "x": 6, "y": 0, "width": 3, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filter-confidence",
+            "queries": [
+              {
+                "name": "q_confidence",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [
+                    { "name": "min(confidence_score)", "expression": "MIN(`confidence_score`)" },
+                    { "name": "max(confidence_score)", "expression": "MAX(`confidence_score`)" }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "range-slider",
+              "encodings": {
+                "fields": [{ "fieldName": "confidence_score", "queryName": "q_confidence" }]
+              },
+              "frame": { "showTitle": true, "title": "AI Confidence Range (0-100)" }
+            }
+          },
+          "position": { "x": 9, "y": 0, "width": 3, "height": 2 }
+        },
+        {
+          "widget": {
+            "name": "filter-received-date",
+            "queries": [
+              {
+                "name": "q_received_at",
+                "query": {
+                  "datasetName": "ds_events",
+                  "fields": [{ "name": "received_at", "expression": "`received_at`" }],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [{ "fieldName": "received_at", "queryName": "q_received_at" }]
+              },
+              "frame": { "showTitle": true, "title": "Email Received Date" }
+            }
+          },
+          "position": { "x": 0, "y": 2, "width": 4, "height": 2 }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": { "light": "#F8F7F4", "dark": "#181F24" },
+      "widgetBackgroundColor": { "light": "#FFFFFF", "dark": "#11171C" },
+      "widgetBorderColor": { "light": "#ECEAE4", "dark": "#232D35" },
+      "fontColor": { "light": "#1B242C", "dark": "#E8ECF0" },
+      "selectionColor": { "light": "#0072B2", "dark": "#56B4E9" },
+      "visualizationColors": [
+        "#0072B2",
+        "#009E73",
+        "#E69F00",
+        "#D55E00",
+        "#CC79A7",
+        "#56B4E9",
+        "#5C6B73"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 8
+    }
+  }
+}

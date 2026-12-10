@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category
+        tests: [not_null]
+
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [unique, not_null]
+
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+  - name: stg_email_triage_events
+    columns:
+      - name: email_id
+        tests: [unique, not_null]
+      - name: routing_decision
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['AUTO_EXECUTED', 'AUTO_WITH_AUDIT', 'MANUAL_REVIEW']
+      - name: sentiment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['POSITIVE', 'NEUTRAL', 'NEGATIVE', 'FRUSTRATED']
