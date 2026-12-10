@@ -98,11 +98,12 @@
   const UI = {
     en: {
       fabLabel: "Ask RosiBot",
-      subtitle: "Interactive Pipeline Guide · EN / ES / DE / FR",
+      subtitle: "Interactive Pipeline Guide",
       placeholder: "Ask me about Kafka, DeepSeek, dbt, GDPR, Databricks...",
       send: "Send",
+      resetTitle: "Reset conversation",
       welcome:
-        "Beep-boop! I'm **RosiBot**, Rositsa's shiny retro-metal guide to the *Nordic Nest Home* AI pipeline. Ask me anything in **English, Spanish, German, or French** — or tap a quick question below!",
+        "Beep-boop! I'm **RosiBot**, Rositsa's shiny retro-metal guide to the *Nordic Nest Home* AI pipeline. Ask me anything about the architecture or tap a quick question below!",
       fallback:
         "My shiny metal circuits specialize in Rositsa's **Nordic Nest Home** data pipeline! Try asking me about **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **GDPR & confidence routing**, **dbt**, **Databricks**, **Docker**, or the **real 450-email results**.",
       chips: [
@@ -116,11 +117,12 @@
     },
     es: {
       fabLabel: "Pregunta a RosiBot",
-      subtitle: "Guía interactiva del proyecto · EN / ES / DE / FR",
+      subtitle: "Guía interactiva del proyecto",
       placeholder: "Pregúntame por Kafka, DeepSeek, dbt, GDPR, Databricks...",
       send: "Enviar",
+      resetTitle: "Reiniciar conversación",
       welcome:
-        "¡Bip-bup! Soy **RosiBot**, el robot guía del proyecto *Nordic Nest Home* de Rositsa. Pregúntame lo que quieras sobre la arquitectura en **español, inglés, alemán o francés**, o pulsa una pregunta rápida abajo.",
+        "¡Bip-bup! Soy **RosiBot**, el robot guía del proyecto *Nordic Nest Home* de Rositsa. Pregúntame cualquier duda sobre la arquitectura o pulsa una pregunta rápida abajo.",
       fallback:
         "¡Mis circuitos metálicos solo dominan el pipeline de **Nordic Nest Home** de Rositsa! Pregúntame por **DeepSeek e Inceptron**, **Kafka**, **PostgreSQL**, **reglas de confianza y GDPR**, **dbt**, **Databricks**, **Docker** o los **resultados reales de los 450 emails**.",
       chips: [
@@ -134,11 +136,12 @@
     },
     de: {
       fabLabel: "Frag RosiBot",
-      subtitle: "Interaktiver Pipeline-Guide · EN / ES / DE / FR",
+      subtitle: "Interaktiver Pipeline-Guide",
       placeholder: "Frag mich zu Kafka, DeepSeek, dbt, DSGVO, Databricks...",
       send: "Senden",
+      resetTitle: "Chat zurücksetzen",
       welcome:
-        "Piep-piep! Ich bin **RosiBot**, Rositsas glänzender Retro-Roboter für die *Nordic Nest Home* KI-Pipeline. Stell mir jede Frage auf **Deutsch, Englisch, Spanisch oder Französisch** — oder klicke unten auf ein Thema!",
+        "Piep-piep! Ich bin **RosiBot**, Rositsas glänzender Retro-Roboter für die *Nordic Nest Home* KI-Pipeline. Stell mir jede Frage zur Architektur oder klicke unten auf ein Thema!",
       fallback:
         "Meine metallischen Schaltkreise sind auf Rositsas **Nordic Nest Home** Datenpipeline spezialisiert! Frag mich gern zu **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **Konfidenz & DSGVO**, **dbt**, **Databricks**, **Docker** oder den **echten 450-E-Mail-Ergebnissen**.",
       chips: [
@@ -152,11 +155,12 @@
     },
     fr: {
       fabLabel: "Demander à RosiBot",
-      subtitle: "Guide interactif du projet · EN / ES / DE / FR",
+      subtitle: "Guide interactif du projet",
       placeholder: "Posez une question sur Kafka, DeepSeek, dbt, RGPD...",
       send: "Envoyer",
+      resetTitle: "Réinitialiser la conversation",
       welcome:
-        "Bip-boup ! Je suis **RosiBot**, le robot rétro-métallique qui présente le pipeline IA *Nordic Nest Home* de Rositsa. Posez-moi vos questions en **français, anglais, espagnol ou allemand** — ou cliquez sur un raccourci ci-dessous !",
+        "Bip-boup ! Je suis **RosiBot**, le robot rétro-métallique qui présente le pipeline IA *Nordic Nest Home* de Rositsa. Posez-moi vos questions sur l'architecture ou cliquez sur un raccourci ci-dessous !",
       fallback:
         "Mes circuits métalliques sont spécialisés dans le pipeline **Nordic Nest Home** de Rositsa ! Demandez-moi des détails sur **DeepSeek & Inceptron**, **Kafka**, **PostgreSQL**, **les seuils de confiance et le RGPD**, **dbt**, **Databricks**, **Docker** ou les **résultats réels sur 450 emails**.",
       chips: [
@@ -526,6 +530,11 @@
         font-size: 0.72rem;
         color: #B4C0CB;
       }
+      .rb-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
       .rb-close {
         background: rgba(255,255,255,0.12);
         border: none;
@@ -533,7 +542,7 @@
         width: 30px;
         height: 30px;
         border-radius: 8px;
-        font-size: 1rem;
+        font-size: 0.95rem;
         cursor: pointer;
         display: grid;
         place-items: center;
@@ -683,6 +692,14 @@
     let currentLang = "en";
     let isOpen = false;
 
+    // Keep an isolated chat thread per language so switching EN/ES/DE/FR never mixes languages
+    const historyByLang = {
+      en: [{ role: "bot", text: UI.en.welcome }],
+      es: [{ role: "bot", text: UI.es.welcome }],
+      de: [{ role: "bot", text: UI.de.welcome }],
+      fr: [{ role: "bot", text: UI.fr.welcome }],
+    };
+
     // Floating launcher button
     const launcher = document.createElement("button");
     launcher.className = "rb-launcher";
@@ -709,7 +726,10 @@
             <div class="rb-sub" id="rb-subtitle">${UI.en.subtitle}</div>
           </div>
         </div>
-        <button class="rb-close" type="button" id="rb-close" aria-label="Close RosiBot">✕</button>
+        <div class="rb-head-actions">
+          <button class="rb-close" type="button" id="rb-reset" title="${UI.en.resetTitle}" aria-label="Reset conversation">↺</button>
+          <button class="rb-close" type="button" id="rb-close" aria-label="Close RosiBot">✕</button>
+        </div>
       </div>
       <div class="rb-langbar" id="rb-langbar">
         <button type="button" class="rb-lang-btn active" data-lang="en">🇬🇧 EN</button>
@@ -732,10 +752,21 @@
     const chipsBox = drawer.querySelector("#rb-chips");
     const input = drawer.querySelector("#rb-input");
     const sendBtn = drawer.querySelector("#rb-send");
+    const resetBtn = drawer.querySelector("#rb-reset");
     const subtitle = drawer.querySelector("#rb-subtitle");
     const fabLabel = launcher.querySelector("#rb-fab-label");
 
+    /** Re-render the entire message pane strictly for the currently active language. */
+    function renderMessages() {
+      const items = historyByLang[currentLang] || [];
+      msgBox.innerHTML = items
+        .map((m) => `<div class="rb-msg ${m.role}">${formatMarkdown(m.text)}</div>`)
+        .join("");
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
     function appendMessage(role, markdownText) {
+      historyByLang[currentLang].push({ role, text: markdownText });
       const div = document.createElement("div");
       div.className = `rb-msg ${role}`;
       div.innerHTML = formatMarkdown(markdownText);
@@ -752,7 +783,8 @@
       });
     }
 
-    function setLanguage(lang, postWelcome = false) {
+    /** Switch active language cleanly — updates all labels, chips, and displays only that language's thread. */
+    function setLanguage(lang) {
       if (!UI[lang]) return;
       currentLang = lang;
       drawer.querySelectorAll(".rb-lang-btn").forEach((b) => {
@@ -761,24 +793,23 @@
       subtitle.textContent = UI[lang].subtitle;
       input.placeholder = UI[lang].placeholder;
       sendBtn.textContent = UI[lang].send;
+      resetBtn.title = UI[lang].resetTitle;
       fabLabel.textContent = UI[lang].fabLabel;
       renderChips();
-      if (postWelcome) {
-        appendMessage("bot", UI[lang].welcome);
-      }
+      renderMessages();
     }
 
     function handleQuestion(rawText) {
       const q = (rawText || "").trim();
       if (!q) return;
-      appendMessage("user", q);
-      // Auto-switch UI language if visitor types clearly in another supported language
+      // If visitor explicitly types in another supported language, switch to that language's clean thread first
       const detected = detectLanguage(q, currentLang);
       if (detected !== currentLang) {
-        setLanguage(detected, false);
+        setLanguage(detected);
       }
+      appendMessage("user", q);
       const reply = findAnswer(q, currentLang);
-      setTimeout(() => appendMessage("bot", reply), 220);
+      setTimeout(() => appendMessage("bot", reply), 200);
     }
 
     function toggleDrawer(forceOpen) {
@@ -791,9 +822,13 @@
 
     launcher.addEventListener("click", () => toggleDrawer());
     drawer.querySelector("#rb-close").addEventListener("click", () => toggleDrawer(false));
+    resetBtn.addEventListener("click", () => {
+      historyByLang[currentLang] = [{ role: "bot", text: UI[currentLang].welcome }];
+      renderMessages();
+    });
 
     drawer.querySelectorAll(".rb-lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setLanguage(btn.dataset.lang, true));
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
     });
 
     drawer.querySelector("#rb-form").addEventListener("submit", (e) => {
@@ -803,8 +838,8 @@
       handleQuestion(q);
     });
 
-    // Seed initial welcome greeting and quick-question chips
-    setLanguage("en", true);
+    // Initialize default English thread (single clean greeting)
+    setLanguage("en");
 
     // Expose global opener so buttons in the page hero can launch RosiBot directly
     window.openRosiBot = () => toggleDrawer(true);
