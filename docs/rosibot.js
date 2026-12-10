@@ -587,14 +587,21 @@
     });
 
     if (bestEntry && bestScore > 0) {
-      return bestEntry.answers[lang] || bestEntry.answers.en;
+      const raw = bestEntry.answers[lang] || bestEntry.answers.en;
+      return raw.replace(/\$\{M\.(\w+)\}/g, (_, key) =>
+        M[key] !== undefined ? String(M[key]) : ""
+      );
     }
     return UI[lang].fallback;
   }
 
   /** Format clean readable paragraphs and bold highlights without noisy symbols. */
   function formatReply(text) {
-    return text
+    // Interpolate live Databricks metric placeholders (e.g., ${M.total} -> 450)
+    const hydrated = text.replace(/\$\{M\.(\w+)\}/g, (_, key) =>
+      M[key] !== undefined ? String(M[key]) : ""
+    );
+    return hydrated
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
