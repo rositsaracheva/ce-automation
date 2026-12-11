@@ -31,3 +31,6 @@ kafka_data/
 .vscode/
 .idea/
 *.log
+
+# Internal LinkedIn carousel & post assets (local-only, never push to GitHub)
+docs/linkedin/
